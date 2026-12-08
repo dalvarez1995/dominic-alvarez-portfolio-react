@@ -1,18 +1,30 @@
 import React from 'react';
+import type { Variants } from 'framer-motion';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'invert';
+export type ButtonVariant = 'primary' | 'secondary' | 'ghost';
 
 const buttonStyles: Record<ButtonVariant, string> = {
-  primary: 'bg-zinc-950 text-white hover:bg-zinc-800 shadow-sm',
-  secondary: 'border border-zinc-300 bg-white text-zinc-900 hover:border-zinc-400 hover:bg-zinc-50',
-  ghost: 'text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950',
-  invert: 'bg-white text-zinc-950 hover:bg-zinc-200',
+  primary:
+    'bg-inverse text-inverse-fg shadow-[inset_0_1px_0_rgb(255_255_255/0.12),0_1px_2px_rgb(0_0_0/0.2)] hover:opacity-90',
+  secondary: 'border border-line-strong bg-card text-fg hover:bg-card-muted',
+  ghost: 'text-fg-muted hover:bg-card-muted hover:text-fg',
 };
 
+/** Buttons scale to 0.97 on press with a strong ease-out, never from 0. */
 export const buttonClass = (variant: ButtonVariant = 'primary', size: 'md' | 'lg' = 'md') =>
-  `inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors duration-200 ${
+  `inline-flex select-none items-center justify-center gap-2 rounded-lg font-medium transition-[transform,background-color,opacity,border-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] ${
     size === 'lg' ? 'h-12 px-6 text-[15px]' : 'h-10 px-4 text-sm'
   } ${buttonStyles[variant]}`;
+
+/** Parent/child pair for staggered lists. */
+export const staggerParent: Variants = {
+  hidden: {},
+  show: { transition: { staggerChildren: 0.05 } },
+};
+export const staggerChild: Variants = {
+  hidden: { opacity: 0, y: 12 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: [0.23, 1, 0.32, 1] } },
+};
 
 /**
  * Renders a config string that may contain `[label](url)` links and `**bold**`
@@ -34,7 +46,7 @@ export function renderInline(text: string, linkClass = 'prose-link'): React.Reac
       );
     } else {
       nodes.push(
-        <strong key={key++} className="font-semibold">
+        <strong key={key++} className="font-semibold text-fg">
           {m[3]}
         </strong>
       );
@@ -44,4 +56,3 @@ export function renderInline(text: string, linkClass = 'prose-link'): React.Reac
   if (last < text.length) nodes.push(text.slice(last));
   return nodes;
 }
-

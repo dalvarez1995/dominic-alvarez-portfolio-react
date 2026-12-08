@@ -1,9 +1,13 @@
 import { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { usePortfolioConfig } from '../hooks/usePortfolioConfig';
+import { usePreferences } from '../context/preferences';
 import { Container, Monogram } from './ui/primitives';
+import { LanguageSwitch, ThemeToggle } from './ui/Controls';
 
 export default function Footer() {
   const { config } = usePortfolioConfig();
+  const { t } = usePreferences();
   const { personal, contact } = config;
   const currentYear = new Date().getFullYear();
   const [showTop, setShowTop] = useState(false);
@@ -15,45 +19,66 @@ export default function Footer() {
   }, []);
 
   return (
-    <footer className="border-t border-white/10 bg-ink text-zinc-400">
+    <footer className="relative overflow-hidden border-t border-line bg-bg">
       <Container>
-        <div className="flex flex-col gap-6 py-10 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-8 py-10 md:flex-row md:items-center md:justify-between">
           <div className="flex items-center gap-3">
-            <Monogram size={28} />
+            <Monogram size={32} />
             <div className="text-sm">
-              <p className="font-medium text-white">{personal.name}</p>
-              <p className="text-xs text-zinc-500">&copy; {currentYear} DomalTech. All rights reserved.</p>
+              <p className="font-medium text-fg">{personal.name}</p>
+              <p className="text-xs text-fg-muted">
+                &copy; {currentYear} DomalTech. {t('footer.rights')}
+              </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-1">
-            {contact.social.map((s) => (
-              <a
-                key={s.name}
-                href={s.url}
-                target={s.url.startsWith('mailto:') ? undefined : '_blank'}
-                rel="noopener noreferrer"
-                aria-label={s.name}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-lg transition-colors hover:bg-white/5 hover:text-white"
-              >
-                <i className={`${s.icon} text-base`} aria-hidden />
-              </a>
-            ))}
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="flex items-center">
+              {contact.social.map((s) => (
+                <a
+                  key={s.name}
+                  href={s.url}
+                  target={s.url.startsWith('mailto:') ? undefined : '_blank'}
+                  rel="noopener noreferrer"
+                  aria-label={s.name}
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-fg-muted transition-[color,background-color,transform] duration-200 hover:bg-card-muted hover:text-fg active:scale-[0.94]"
+                >
+                  <i className={`${s.icon} text-base`} aria-hidden />
+                </a>
+              ))}
+            </div>
+            <span className="h-5 w-px bg-line" aria-hidden />
+            <LanguageSwitch id="lang-footer" />
+            <ThemeToggle />
           </div>
         </div>
       </Container>
 
-      <button
-        type="button"
-        onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-        className={`fixed right-6 bottom-6 z-40 inline-flex h-11 w-11 items-center justify-center rounded-full border border-zinc-200 bg-white text-zinc-700 shadow-lg shadow-black/5 transition-all duration-300 hover:text-zinc-950 ${
-          showTop ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-2 opacity-0'
-        }`}
-        title="Back to top"
-        aria-label="Back to top"
-      >
-        <i className="fas fa-arrow-up text-sm" aria-hidden />
-      </button>
+      {/* Oversized wordmark */}
+      <div aria-hidden className="pointer-events-none -mb-[0.22em] select-none">
+        <p className="text-center text-[11.5vw] leading-none font-semibold tracking-[-0.06em] whitespace-nowrap text-gradient opacity-[0.07]">
+          Dominic Alvarez
+        </p>
+      </div>
+
+      <AnimatePresence>
+        {showTop && (
+          <motion.button
+            type="button"
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            initial={{ opacity: 0, y: 8, scale: 0.9 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 8, scale: 0.9 }}
+            transition={{ duration: 0.25, ease: [0.23, 1, 0.32, 1] }}
+            whileTap={{ scale: 0.92 }}
+            className="fixed right-5 bottom-5 z-40 inline-flex h-11 w-11 items-center justify-center rounded-full border border-line bg-card/90 text-fg-muted shadow-float backdrop-blur transition-colors hover:text-fg"
+            title={t('nav.backToTop')}
+            aria-label={t('nav.backToTop')}
+          >
+            <i className="fas fa-arrow-up text-sm" aria-hidden />
+          </motion.button>
+        )}
+      </AnimatePresence>
     </footer>
   );
 }

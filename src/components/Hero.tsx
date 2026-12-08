@@ -1,10 +1,11 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import type { HeroButton } from '../types/ui.types';
 import { usePortfolioConfig } from '../hooks/usePortfolioConfig';
-import { getYearsOfExperience } from '../utils/experienceYears';
-import { Container } from './ui/primitives';
+import { usePreferences } from '../context/preferences';
+import { Container, SplitText } from './ui/primitives';
 import { buttonClass, renderInline } from './ui/helpers';
+import HeroOrbit from './HeroOrbit';
 
 interface HeroProps {
   greeting: string;
@@ -22,6 +23,24 @@ interface HeroProps {
 
 const KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
 const CONFETTI_EMOJIS = ['⚡', '🚀', '💻', '🛠️', '🔥', '✨', '🎯', '⚙️'];
+const EASE = [0.23, 1, 0.32, 1] as const;
+
+const STACK = [
+  { label: 'React', icon: 'fab fa-react' },
+  { label: 'TypeScript' },
+  { label: 'NestJS' },
+  { label: 'Node.js', icon: 'fab fa-node-js' },
+  { label: '.NET' },
+  { label: 'PostgreSQL' },
+  { label: 'Redis' },
+  { label: 'Prisma' },
+  { label: 'React Native', icon: 'fab fa-react' },
+  { label: 'Angular', icon: 'fab fa-angular' },
+  { label: 'Azure', icon: 'fab fa-microsoft' },
+  { label: 'AWS', icon: 'fab fa-aws' },
+  { label: 'Docker', icon: 'fab fa-docker' },
+  { label: 'Tailwind CSS' },
+];
 
 /** Removes a leading emoji / symbol so the badge reads cleanly next to the status dot. */
 const stripLeadingSymbol = (text: string) => text.replace(/^[^\p{L}\p{N}]+/u, '');
@@ -37,12 +56,20 @@ const Hero: React.FC<HeroProps> = ({
   className = '',
 }) => {
   const { config } = usePortfolioConfig();
+  const { t, locale } = usePreferences();
   const reduce = useReducedMotion();
+  const sectionRef = useRef<HTMLElement>(null);
   const [konamiActive, setKonamiActive] = useState(false);
   const [confetti, setConfetti] = useState<{ id: number; x: number; y: number; angle: number; emoji: string }[]>([]);
   const clickCountRef = useRef(0);
   const clickTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const konamiSeqRef = useRef<string[]>([]);
+
+  // Gentle parallax as the hero scrolls away
+  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ['start start', 'end start'] });
+  const contentY = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : 80]);
+  const contentOpacity = useTransform(scrollYProgress, [0, 0.8], [1, reduce ? 1 : 0]);
+  const orbitY = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : 140]);
 
   // Easter egg: triple-click the heading
   const triggerConfetti = useCallback((e: React.MouseEvent) => {
@@ -97,35 +124,37 @@ const Hero: React.FC<HeroProps> = ({
 
   const location = config.about.location;
   const social = config.contact.social.filter((s) => s.name !== 'Email');
-  const years = getYearsOfExperience();
 
   const fade = (delay: number) =>
     reduce
       ? {}
       : {
-          initial: { opacity: 0, y: 12 },
-          animate: { opacity: 1, y: 0 },
-          transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] as const, delay },
+          initial: { opacity: 0, y: 16, filter: 'blur(6px)' },
+          animate: { opacity: 1, y: 0, filter: 'blur(0px)' },
+          transition: { duration: 0.8, ease: EASE, delay },
         };
 
   return (
     <section
+      ref={sectionRef}
       id="home"
-      className={`relative flex items-center overflow-hidden pt-28 pb-16 md:min-h-[min(100svh,880px)] md:pt-32 md:pb-24 ${className}`}
+      className={`grain relative flex flex-col overflow-hidden pt-28 md:min-h-[min(100svh,920px)] md:pt-32 ${className}`}
     >
       {backgroundEffects && (
         <div aria-hidden className="pointer-events-none absolute inset-0">
-          <div className="bg-dots absolute inset-0 [mask-image:radial-gradient(ellipse_70%_60%_at_70%_30%,black,transparent)]" />
-          <div className="absolute -top-40 right-[-10%] h-[520px] w-[720px] rounded-full bg-accent-100/60 blur-3xl" />
+          <div className="bg-dots absolute inset-0 [mask-image:radial-gradient(ellipse_80%_70%_at_70%_35%,black,transparent)]" />
+          <div className="absolute -top-48 right-[-15%] h-[560px] w-[760px] rounded-full bg-[radial-gradient(closest-side,rgb(var(--glow)/0.16),transparent)]" />
+          <div className="absolute top-1/3 -left-60 h-[420px] w-[520px] rounded-full bg-[radial-gradient(closest-side,rgb(139_92_246/0.08),transparent)]" />
+          <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-bg" />
         </div>
       )}
 
-      <Container className="relative">
-        <div className="grid grid-cols-1 items-center gap-16 lg:grid-cols-12">
-          <div className="min-w-0 lg:col-span-7">
+      <Container className="relative flex flex-1 items-center">
+        <div className="grid w-full grid-cols-1 items-center gap-12 py-8 lg:grid-cols-12 lg:gap-8">
+          <motion.div className="min-w-0 lg:col-span-7" style={{ y: contentY, opacity: contentOpacity }}>
             {availability?.status && (
               <motion.div {...fade(0)}>
-                <span className="inline-flex h-8 items-center gap-2 rounded-full border border-zinc-200 bg-white/80 pr-3.5 pl-3 text-[13px] font-medium text-zinc-700 shadow-xs backdrop-blur">
+                <span className="inline-flex h-8 items-center gap-2.5 rounded-full border border-line bg-card/70 pr-3.5 pl-3 text-[13px] font-medium text-fg-muted shadow-card backdrop-blur">
                   <span className="relative flex h-2 w-2">
                     <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
                     <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
@@ -135,25 +164,30 @@ const Hero: React.FC<HeroProps> = ({
               </motion.div>
             )}
 
-            <motion.h1
-              {...fade(0.05)}
-              className="mt-8 text-[2.75rem] leading-[1.05] font-semibold tracking-[-0.035em] text-zinc-950 sm:text-6xl lg:text-[4.25rem]"
+            <h1
+              key={locale}
+              className="mt-7 text-[2.6rem] leading-[1.04] font-semibold tracking-[-0.04em] text-fg sm:text-6xl lg:text-[4.5rem]"
             >
               <span onClick={triggerConfetti} className="block cursor-default select-none" title="👀">
-                {greeting}
+                <SplitText text={greeting} onView={false} delay={0.1} />
               </span>
               {title.map((line, i) => (
-                <span key={i} className="block text-zinc-400">
-                  {line}
+                <span key={i} className="block">
+                  <SplitText
+                    text={line}
+                    onView={false}
+                    delay={0.3 + i * 0.1}
+                    wordClassName="bg-gradient-to-br from-fg-muted to-fg-subtle bg-clip-text pb-[0.08em] text-transparent"
+                  />
                 </span>
               ))}
-            </motion.h1>
+            </h1>
 
-            <motion.p {...fade(0.12)} className="mt-6 max-w-xl text-lg leading-8 text-zinc-600">
+            <motion.p {...fade(0.45)} key={`d-${locale}`} className="mt-6 max-w-xl text-lg leading-8 text-fg-muted">
               {renderInline(description)}
             </motion.p>
 
-            <motion.div {...fade(0.18)} className="mt-10 flex flex-col gap-3 sm:flex-row">
+            <motion.div {...fade(0.55)} className="mt-10 flex flex-col gap-3 sm:flex-row">
               {buttons.map((button, i) => (
                 <button
                   key={i}
@@ -164,7 +198,7 @@ const Hero: React.FC<HeroProps> = ({
                   {button.text}
                   {button.icon && (
                     <i
-                      className={`${button.icon} text-xs transition-transform duration-200 group-hover:translate-x-0.5`}
+                      className={`${button.icon} text-xs transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-1`}
                       aria-hidden
                     />
                   )}
@@ -173,17 +207,17 @@ const Hero: React.FC<HeroProps> = ({
             </motion.div>
 
             <motion.div
-              {...fade(0.24)}
-              className="mt-12 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-zinc-500"
+              {...fade(0.65)}
+              className="mt-10 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm text-fg-muted"
             >
               {location && (
                 <span className="inline-flex items-center gap-2">
-                  <i className="fas fa-location-dot text-zinc-400" aria-hidden />
+                  <i className="fas fa-location-dot text-fg-subtle" aria-hidden />
                   {location.city ? `${location.city}, ${location.country}` : location.country}
                 </span>
               )}
-              <span className="hidden h-4 w-px bg-zinc-200 sm:block" aria-hidden />
-              <span className="flex items-center gap-1">
+              <span className="hidden h-4 w-px bg-line-strong sm:block" aria-hidden />
+              <span className="-ml-2 flex items-center">
                 {social.map((s) => (
                   <a
                     key={s.name}
@@ -191,52 +225,50 @@ const Hero: React.FC<HeroProps> = ({
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={s.name}
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-950"
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-fg-muted transition-[color,background-color,transform] duration-200 hover:bg-card-muted hover:text-fg active:scale-[0.94]"
                   >
                     <i className={`${s.icon} text-base`} aria-hidden />
                   </a>
                 ))}
               </span>
             </motion.div>
-          </div>
+          </motion.div>
 
-          {/* Profile snippet */}
-          <motion.div {...fade(0.2)} className="hidden lg:col-span-5 lg:block">
-            <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_32px_-12px_rgba(0,0,0,0.12)]">
-              <div className="flex h-10 items-center gap-1.5 border-b border-zinc-100 px-4">
-                <span className="h-2.5 w-2.5 rounded-full bg-zinc-200" />
-                <span className="h-2.5 w-2.5 rounded-full bg-zinc-200" />
-                <span className="h-2.5 w-2.5 rounded-full bg-zinc-200" />
-                <span className="ml-3 font-mono text-xs text-zinc-400">profile.ts</span>
-              </div>
-              <pre className="overflow-x-auto p-6 font-mono text-[13px] leading-6 text-zinc-700">
-                <code>
-                  <span className="text-violet-600">const</span> <span className="text-zinc-950">engineer</span> = {'{'}
-                  {'\n'}  name: <span className="text-emerald-700">"{config.personal.name}"</span>,
-                  {'\n'}  role: <span className="text-emerald-700">"{greeting}"</span>,
-                  {'\n'}  experience: <span className="text-amber-700">{years}</span>, <span className="text-zinc-400">// years</span>
-                  {'\n'}  based: <span className="text-emerald-700">"{location?.city ?? location?.country ?? 'Remote'}"</span>,
-                  {'\n'}  stack: [
-                  {'\n'}    <span className="text-emerald-700">"NestJS"</span>, <span className="text-emerald-700">"React"</span>, <span className="text-emerald-700">".NET"</span>,
-                  {'\n'}    <span className="text-emerald-700">"PostgreSQL"</span>, <span className="text-emerald-700">"TypeScript"</span>,
-                  {'\n'}  ],
-                  {'\n'}  building: <span className="text-emerald-700">"Syncita"</span>,
-                  {'\n'}{'}'} <span className="text-violet-600">satisfies</span> <span className="text-accent-700">Engineer</span>;
-                </code>
-              </pre>
-            </div>
+          <motion.div className="relative hidden lg:col-span-5 lg:block" style={{ y: orbitY }}>
+            <HeroOrbit />
           </motion.div>
         </div>
       </Container>
+
+      {/* Tech marquee */}
+      <motion.div {...fade(0.8)} className="relative mt-8 border-y border-line bg-bg/60 backdrop-blur md:mt-0">
+        <p className="sr-only">{t('hero.stackLabel')}</p>
+        <div className="group relative flex overflow-hidden py-5 [mask-image:linear-gradient(90deg,transparent,black_12%,black_88%,transparent)]">
+          <div className="flex shrink-0 animate-marquee items-center gap-10 pr-10 [--marquee-duration:45s] group-hover:[animation-play-state:paused]" aria-hidden>
+            {[...STACK, ...STACK].map((s, i) => (
+              <span key={i} className="flex items-center gap-2.5 font-mono text-[13px] whitespace-nowrap text-fg-subtle transition-colors hover:text-fg">
+                {s.icon ? <i className={`${s.icon} text-base`} /> : <span className="h-1 w-1 rounded-full bg-fg-subtle" />}
+                {s.label}
+              </span>
+            ))}
+          </div>
+        </div>
+      </motion.div>
 
       {scrollIndicator && (
         <button
           type="button"
           onClick={() => go('#about')}
-          className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 items-center gap-2 font-mono text-[11px] tracking-[0.14em] text-zinc-400 uppercase transition-colors hover:text-zinc-700 md:inline-flex"
+          className="absolute bottom-24 left-1/2 hidden -translate-x-1/2 flex-col [@media(min-height:960px)]:md:flex items-center gap-2 font-mono text-[10px] tracking-[0.2em] text-fg-subtle uppercase transition-colors hover:text-fg"
         >
-          Scroll
-          <i className="fas fa-arrow-down text-[10px]" aria-hidden />
+          {t('hero.scroll')}
+          <span className="relative h-8 w-px overflow-hidden bg-line">
+            <motion.span
+              className="absolute inset-x-0 top-0 h-3 bg-fg"
+              animate={reduce ? undefined : { y: ['-100%', '260%'] }}
+              transition={{ duration: 1.6, ease: [0.65, 0, 0.35, 1], repeat: Infinity }}
+            />
+          </span>
         </button>
       )}
 

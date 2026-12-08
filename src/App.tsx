@@ -97,8 +97,8 @@ function App() {
 
   if (isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-white">
-        <div className="h-8 w-8 animate-spin rounded-full border-2 border-zinc-200 border-t-zinc-900" role="status" aria-label="Loading portfolio" />
+      <div className="flex min-h-screen items-center justify-center bg-bg">
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-line border-t-fg" role="status" aria-label="Loading portfolio" />
       </div>
     );
   }
@@ -124,7 +124,7 @@ function App() {
   }
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-bg text-fg">
       {/* Header */}
       <Header 
         name={config.personal.name}
