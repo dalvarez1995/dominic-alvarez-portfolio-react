@@ -1,5 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import type { NavItem } from '../types/ui.types';
+import { Container, Monogram } from './ui/primitives';
+import { buttonClass } from './ui/helpers';
 
 interface HeaderProps {
   name: string;
@@ -10,87 +13,158 @@ interface HeaderProps {
 const Header: React.FC<HeaderProps> = ({ name, navigation, className = '' }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [active, setActive] = useState<string>(navigation[0]?.href ?? '#home');
 
+  // Show a hairline border once the page scrolls
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50);
-    };
-
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    const onScroll = () => setIsScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const scrollToSection = (href: string) => {
-    if (href.startsWith('#')) {
-      const element = document.querySelector(href);
-      if (element) {
-        element.scrollIntoView({ behavior: 'smooth' });
-        setIsMenuOpen(false);
-      }
-    }
+  // Highlight the section currently in view
+  useEffect(() => {
+    const sections = navigation
+      .map((item) => document.querySelector<HTMLElement>(item.href))
+      .filter((el): el is HTMLElement => Boolean(el));
+    if (sections.length === 0) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) setActive(`#${entry.target.id}`);
+        });
+      },
+      { rootMargin: '-45% 0px -50% 0px' }
+    );
+    sections.forEach((s) => observer.observe(s));
+    return () => observer.disconnect();
+  }, [navigation]);
+
+  // Lock scroll while the mobile menu is open
+  useEffect(() => {
+    document.body.style.overflow = isMenuOpen ? 'hidden' : '';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [isMenuOpen]);
+
+  const go = (href: string) => {
+    setIsMenuOpen(false);
+    document.querySelector(href)?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  return (
-    <header 
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ease-out ${
-        isScrolled 
-          ? 'bg-white/95 backdrop-blur-xl border-b border-gray-200/50 shadow-xs transform translate-y-0' 
-          : 'bg-white/95 backdrop-blur-xl border-b border-gray-200/50 transform translate-y-0'
-      } ${className} animate-fade-in-down`}
-    >
-      <div className="max-w-7xl mx-auto px-6 lg:px-8">
-        <div className="flex justify-between items-center h-20">
-          {/* Logo/Name */}
-          <button
-            onClick={() => scrollToSection('#home')}
-            className="font-display text-2xl font-bold bg-linear-to-r from-primary-600 to-accent-600 bg-clip-text text-transparent hover:scale-105 transition-all duration-300 animate-fade-in-left stagger-1"
-          >
-            {name}
-          </button>
+  const links = navigation.filter((item) => item.href !== '#home');
+  const shortName = name.split(' ').slice(0, 2).join(' ');
 
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center space-x-1 animate-fade-in-right stagger-2">
-            {navigation.map((item, index) => (
-              <button
-                key={item.name}
-                onClick={() => scrollToSection(item.href)}
-                className="nav-link px-4 py-2 rounded-xl text-gray-700 hover:text-primary-600 hover:bg-primary-50 transition-all duration-300 font-medium relative group transform hover:scale-105"
-                style={{ animationDelay: `${0.2 + index * 0.1}s` }}
-              >
-                {item.name}
-                <span className="absolute bottom-0 left-1/2 w-0 h-0.5 bg-linear-to-r from-primary-600 to-accent-600 group-hover:w-full group-hover:left-0 transition-all duration-500 ease-out"></span>
-              </button>
-            ))}
+  return (
+    <header
+      className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,box-shadow] duration-300 ${
+        isScrolled || isMenuOpen
+          ? 'border-b border-zinc-200/80 bg-white/85 backdrop-blur-lg backdrop-saturate-150'
+          : 'border-b border-transparent bg-white/0'
+      } ${className}`}
+    >
+      <Container>
+        <div className="flex h-16 items-center justify-between">
+          <a
+            href="#home"
+            onClick={(e) => {
+              e.preventDefault();
+              go('#home');
+            }}
+            className="-m-1 flex items-center gap-3 rounded-lg p-1"
+            aria-label={`${name}, back to top`}
+          >
+            <Monogram size={32} />
+            <span className="text-[15px] font-semibold tracking-tight text-zinc-950">{shortName}</span>
+          </a>
+
+          <nav className="hidden items-center gap-1 md:flex" aria-label="Primary">
+            {links.map((item) => {
+              const isActive = active === item.href;
+              return (
+                <a
+                  key={item.name}
+                  href={item.href}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    go(item.href);
+                  }}
+                  aria-current={isActive ? 'true' : undefined}
+                  className={`relative rounded-md px-3 py-2 text-sm font-medium transition-colors ${
+                    isActive ? 'text-zinc-950' : 'text-zinc-500 hover:text-zinc-950'
+                  }`}
+                >
+                  {item.name}
+                  {isActive && (
+                    <motion.span
+                      layoutId="nav-active"
+                      className="absolute inset-x-3 -bottom-px h-px bg-zinc-950"
+                      transition={{ type: 'spring', stiffness: 500, damping: 40 }}
+                    />
+                  )}
+                </a>
+              );
+            })}
+            <a
+              href="#contact"
+              onClick={(e) => {
+                e.preventDefault();
+                go('#contact');
+              }}
+              className={`${buttonClass('primary')} ml-3 h-9`}
+            >
+              Let's talk
+            </a>
           </nav>
 
-          {/* Mobile Menu Button */}
           <button
-            className="md:hidden p-2 rounded-lg hover:bg-gray-100 transition-all duration-300 transform hover:scale-110 animate-fade-in-right stagger-3"
-            onClick={() => setIsMenuOpen(!isMenuOpen)}
+            type="button"
+            className="-mr-2 inline-flex h-10 w-10 items-center justify-center rounded-lg text-zinc-700 hover:bg-zinc-100 md:hidden"
+            onClick={() => setIsMenuOpen((v) => !v)}
+            aria-expanded={isMenuOpen}
+            aria-controls="mobile-menu"
+            aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
           >
-            <i className={`fas ${isMenuOpen ? 'fa-xmark' : 'fa-bars'} text-gray-700 transition-transform duration-300 ${isMenuOpen ? 'rotate-180' : 'rotate-0'}`}></i>
+            <i className={`fas ${isMenuOpen ? 'fa-xmark' : 'fa-bars'} text-lg`} aria-hidden />
           </button>
         </div>
+      </Container>
 
-        {/* Mobile Navigation */}
+      <AnimatePresence>
         {isMenuOpen && (
-          <div className="md:hidden py-4 border-t border-gray-200/50 animate-fade-in-up">
-            <nav className="flex flex-col space-y-2">
-              {navigation.map((item, index) => (
-                <button
-                  key={item.name}
-                  onClick={() => scrollToSection(item.href)}
-                  className="flex items-center px-4 py-3 text-gray-700 hover:text-primary-600 hover:bg-primary-50 rounded-xl transition-all duration-300 font-medium transform hover:translate-x-2 animate-fade-in-left"
-                  style={{ animationDelay: `${index * 0.1}s` }}
-                >
-                  {item.icon && <i className={`${item.icon} mr-3 transition-transform duration-300`}></i>}
-                  {item.name}
-                </button>
-              ))}
-            </nav>
-          </div>
+          <motion.div
+            id="mobile-menu"
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'calc(100dvh - 64px)' }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.2 }}
+            className="overflow-hidden border-t border-zinc-200 bg-white md:hidden"
+          >
+            <Container className="py-4">
+              <nav className="flex flex-col" aria-label="Mobile">
+                {navigation.map((item) => (
+                  <a
+                    key={item.name}
+                    href={item.href}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      go(item.href);
+                    }}
+                    className={`flex h-14 items-center justify-between border-b border-zinc-100 text-lg font-medium ${
+                      active === item.href ? 'text-zinc-950' : 'text-zinc-600'
+                    }`}
+                  >
+                    {item.name}
+                    <i className="fas fa-arrow-right text-sm text-zinc-300" aria-hidden />
+                  </a>
+                ))}
+              </nav>
+            </Container>
+          </motion.div>
         )}
-      </div>
+      </AnimatePresence>
     </header>
   );
 };

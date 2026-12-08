@@ -93,16 +93,12 @@ function App() {
 
     // Update the page title in index.html dynamically
     // This ensures the title is always in sync with the configuration
-    console.log(`📄 Dynamic title set: ${seoOptimizedTitle}`);
   }, [config.seo, config.personal]);
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-linear-to-br from-primary-600 via-primary-700 to-accent-600">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-white mx-auto mb-4"></div>
-          <p className="text-white text-xl font-medium">Loading portfolio...</p>
-        </div>
+      <div className="flex min-h-screen items-center justify-center bg-white">
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-zinc-200 border-t-zinc-900" role="status" aria-label="Loading portfolio" />
       </div>
     );
   }

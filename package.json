@@ -9,9 +9,12 @@
     "build:clean": "tsc -b && vite build",
     "generate:seo": "node src/scripts/generate-seo-files.mjs",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "generate:favicons": "node scripts/generate-favicons.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "^5.3.1",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
     "@fortawesome/fontawesome-free": "^6.7.2",
     "@tailwindcss/vite": "^4.1.11",
     "@tsparticles/engine": "^3.8.1",

@@ -2,6 +2,8 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence, type Variants } from 'framer-motion';
 import type { Project } from '../types/project.types';
+import { Reveal, Section, SectionHeader, Tag } from './ui/primitives';
+import { buttonClass } from './ui/helpers';
 
 // ─── Lightbox ────────────────────────────────────────────────────────────────
 
@@ -44,8 +46,8 @@ const Lightbox: React.FC<LightboxProps> = ({ images, labels, startIndex, title, 
         className="fixed top-4 right-4 z-[101] flex items-center gap-2 px-4 py-2 bg-white/10 hover:bg-white/20 border border-white/20 hover:border-white/40 text-white rounded-full backdrop-blur-sm transition-all duration-200 text-sm font-medium"
         aria-label="Close"
       >
-        <i className="fas fa-times"></i>
-        <span>Cerrar</span>
+        <i className="fas fa-xmark"></i>
+        <span>Close</span>
       </button>
 
       {/* Counter — fixed top-left */}
@@ -105,7 +107,7 @@ const Lightbox: React.FC<LightboxProps> = ({ images, labels, startIndex, title, 
                   onClick={() => setCurrent(i)}
                   aria-label={`Screenshot ${i + 1}`}
                   className={`h-1.5 rounded-full transition-all duration-300 ${
-                    i === current ? 'w-6 bg-cyan-400' : 'w-1.5 bg-white/30 hover:bg-white/60'
+                    i === current ? 'w-6 bg-white' : 'w-1.5 bg-white/30 hover:bg-white/60'
                   }`}
                 />
               ))}
@@ -132,113 +134,42 @@ interface ProjectsProps {
   className?: string;
 }
 
-const Projects: React.FC<ProjectsProps> = ({
-  title,
-  description,
-  projects,
-  cta,
-  className = ''
-}) => {
-  const scrollToSection = (href: string) => {
-    if (href.startsWith('#')) {
-      const element = document.querySelector(href);
-      if (element) element.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
-
-  const getTechnologyColor = (color: string) => {
-    const colorMap = {
-      primary: 'bg-primary-500/20 text-primary-300 border-primary-500/30',
-      accent: 'bg-accent-500/20 text-accent-300 border-accent-500/30',
-      blue: 'bg-blue-500/20 text-blue-300 border-blue-500/30',
-      gray: 'bg-gray-500/20 text-gray-300 border-gray-500/30'
-    };
-    return colorMap[color as keyof typeof colorMap] ?? colorMap.gray;
-  };
-
-  const getFeatureColor = (color: string) => {
-    const colorMap = {
-      primary: 'text-primary-400',
-      accent: 'text-accent-400',
-      blue: 'text-blue-400'
-    };
-    return colorMap[color as keyof typeof colorMap] ?? colorMap.primary;
-  };
-
-  const flagship = projects.find(p => p.flagship);
-  const regularProjects = projects.filter(p => !p.flagship);
+const Projects: React.FC<ProjectsProps> = ({ title, description, projects, cta, className = '' }) => {
+  const flagship = projects.find((p) => p.flagship);
+  const regularProjects = projects.filter((p) => !p.flagship);
 
   return (
-    <section
-      id="projects"
-      className={`py-24 bg-linear-to-br from-gray-900 via-gray-800 to-primary-900 relative overflow-hidden ${className}`}
-    >
-      {/* Background Effects */}
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-1/4 right-1/4 w-96 h-96 bg-accent-500/10 rounded-full blur-3xl animate-float"></div>
-        <div className="absolute bottom-1/4 left-1/4 w-80 h-80 bg-primary-500/10 rounded-full blur-3xl animate-float" style={{ animationDelay: '2s' }}></div>
+    <Section id="projects" tone="muted" className={className}>
+      <SectionHeader index="02" eyebrow="Work" title={title} description={description} />
+
+      {flagship && <FlagshipCard project={flagship} />}
+
+      <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-2">
+        {regularProjects.map((project, i) => (
+          <Reveal key={project.id} delay={i * 0.06} className="h-full min-w-0">
+            <ProjectCard project={project} />
+          </Reveal>
+        ))}
       </div>
 
-      <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-8">
-        {/* Section Header */}
-        <div className="text-center mb-16 animate-fade-in-up">
-          <h2 className="font-display text-4xl md:text-5xl font-bold text-white mb-6">
-            {title}
-            <span className="block w-24 h-1 bg-linear-to-r from-accent-400 to-accent-600 mx-auto mt-4 rounded-full"></span>
-          </h2>
-          <p className="text-xl text-gray-300 max-w-3xl mx-auto leading-relaxed">
-            {description}
-          </p>
-        </div>
-
-        {/* Flagship Project */}
-        {flagship && (
-          <FlagshipCard
-            project={flagship}
-            getTechnologyColor={getTechnologyColor}
-            getFeatureColor={getFeatureColor}
-          />
-        )}
-
-        {/* Regular Projects Grid */}
-        <div className="grid lg:grid-cols-2 gap-8 mb-16">
-          {regularProjects.map((project, index) => (
-            <ProjectCard
-              key={project.id}
-              project={project}
-              index={index}
-              getTechnologyColor={getTechnologyColor}
-              getFeatureColor={getFeatureColor}
-            />
-          ))}
-        </div>
-
-        {/* CTA Section */}
-        <div className="text-center animate-fade-in-up">
-          <div className="bg-white/5 backdrop-blur-xs border border-white/10 rounded-3xl p-12 max-w-3xl mx-auto hover:bg-white/8 hover:border-white/20 transition-all duration-500">
-            <h3 className="text-3xl font-bold text-white mb-4">{cta.title}</h3>
-            <p className="text-gray-300 text-lg mb-8 leading-relaxed">{cta.description}</p>
-            <button
-              onClick={() => scrollToSection('#contact')}
-              className="inline-flex items-center px-8 py-4 bg-gradient-to-r from-accent-500 to-accent-600 text-white rounded-2xl font-bold text-lg shadow-xl hover:shadow-2xl hover:from-accent-400 hover:to-accent-500 transform hover:scale-[1.02] transition-all duration-300"
-            >
-              <span>{cta.buttonText}</span>
-              <i className="fas fa-arrow-right ml-2"></i>
-            </button>
+      {/* CTA */}
+      <Reveal className="mt-16">
+        <div className="flex flex-col items-start justify-between gap-6 rounded-2xl border border-zinc-200 bg-white p-8 sm:flex-row sm:items-center md:p-10">
+          <div className="max-w-xl">
+            <h3 className="text-xl font-semibold tracking-tight text-zinc-950">{cta.title}</h3>
+            <p className="mt-2 text-zinc-600">{cta.description}</p>
           </div>
+          <a href="#contact" className={`${buttonClass('primary', 'lg')} shrink-0`}>
+            {cta.buttonText}
+            <i className="fas fa-arrow-right text-xs" aria-hidden />
+          </a>
         </div>
-      </div>
-    </section>
+      </Reveal>
+    </Section>
   );
 };
 
-// ─── Flagship Card ────────────────────────────────────────────────────────────
-
-interface SharedCardProps {
-  project: Project;
-  getTechnologyColor: (c: string) => string;
-  getFeatureColor: (c: string) => string;
-}
+// ─── Flagship (Syncita) mockup ────────────────────────────────────────────────
 
 // Tabs-based animated mockup for the Syncita flagship card
 const SYNCITA_TABS = ['Dashboard', 'Agenda', 'IA', 'Pagos'] as const;
@@ -282,10 +213,7 @@ const SyncitaTabsMockup: React.FC = () => {
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >
-      {/* Glow halo behind the mockup */}
-      <div className="absolute -inset-6 bg-gradient-to-tr from-cyan-500/20 via-purple-500/10 to-emerald-500/20 blur-3xl opacity-60 rounded-[2rem] pointer-events-none" />
-
-      <div className="relative bg-gradient-to-br from-slate-900/95 via-slate-900/90 to-slate-950/95 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden shadow-2xl">
+      <div className="relative overflow-hidden rounded-xl bg-ink ring-1 ring-black/5 shadow-[0_24px_48px_-24px_rgba(11,18,32,0.45)]">
         {/* Subtle grid background */}
         <div
           className="absolute inset-0 opacity-[0.04] pointer-events-none"
@@ -656,284 +584,225 @@ const SyncitaTabsMockup: React.FC = () => {
   );
 };
 
-const FlagshipCard: React.FC<SharedCardProps> = ({ project, getTechnologyColor, getFeatureColor }) => {
+// ─── Shared bits ──────────────────────────────────────────────────────────────
 
+const FeatureList: React.FC<{ features: Project['features'] }> = ({ features }) => (
+  <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-zinc-200 bg-zinc-200">
+    {features.map((f) => (
+      <div key={f.title} className="bg-white p-4">
+        <dt className="flex items-center gap-2 text-sm font-medium text-zinc-900">
+          <i className={`${f.icon} w-4 text-center text-xs text-accent-600`} aria-hidden />
+          {f.title}
+        </dt>
+        <dd className="mt-1 pl-6 text-xs text-zinc-500">{f.description}</dd>
+      </div>
+    ))}
+  </dl>
+);
+
+const linkLabel = (type: string) => (type === 'github' ? 'Source code' : type === 'demo' ? 'Visit live site' : 'Case study');
+const linkIcon = (type: string) =>
+  type === 'github' ? 'fab fa-github' : type === 'demo' ? 'fas fa-arrow-up-right-from-square' : 'fas fa-book-open';
+
+// ─── Flagship Card ────────────────────────────────────────────────────────────
+
+const FlagshipCard: React.FC<{ project: Project }> = ({ project }) => {
+  const live = project.links?.find((l) => l.type === 'demo');
   return (
-    <div className="mb-12 animate-fade-in-up">
-      <div className="relative bg-white/5 backdrop-blur-xs border border-accent-500/30 rounded-3xl overflow-hidden shadow-2xl hover:border-accent-500/50 transition-all duration-500">
-        {/* Founder badge */}
-        <div className="absolute top-6 right-6 z-10">
-          <span className="px-3 py-1.5 bg-gradient-to-r from-accent-500 to-cyan-500 text-white text-xs font-bold rounded-full shadow-lg uppercase tracking-wider">
-            Founder
-          </span>
-        </div>
-
-        <div className="p-8 lg:p-12 grid lg:grid-cols-2 gap-10 items-start">
-          {/* Left — content */}
-          <div>
-            {/* Category + logo + title */}
-            <div className="mb-5">
-              <span className="text-accent-400 text-sm font-bold uppercase tracking-wider">
-                {project.category}
+    <Reveal>
+      <article className="overflow-hidden rounded-2xl border border-zinc-200 bg-white">
+        <div className="grid grid-cols-1 lg:grid-cols-2">
+          {/* Content */}
+          <div className="min-w-0 p-6 sm:p-8 lg:p-12">
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="inline-flex h-6 items-center rounded-full bg-zinc-950 px-2.5 text-[11px] font-semibold tracking-wide text-white uppercase">
+                Founder
               </span>
-              <div className="flex items-center gap-4 mt-2">
-                {project.logo && (
-                  <img
-                    src={project.logo}
-                    alt={`${project.title} logo`}
-                    className="h-9 w-auto object-contain flex-shrink-0"
-                  />
-                )}
-                {!project.logo && (
-                  <h3 className="font-display text-3xl md:text-4xl font-black text-white">
-                    {project.title}
-                  </h3>
-                )}
-              </div>
+              <span className="text-sm text-zinc-500">{project.category}</span>
             </div>
 
-            <p className="text-gray-300 text-lg leading-relaxed mb-6">
-              {project.description}
-            </p>
+            <div className="mt-6 flex items-center gap-3">
+              {project.logo ? (
+                <span className="inline-flex h-12 items-center rounded-lg bg-ink px-4">
+                  <img src={project.logo} alt={project.title} className="h-7 w-auto object-contain" />
+                </span>
+              ) : (
+                <h3 className="text-3xl font-semibold tracking-tight text-zinc-950">{project.title}</h3>
+              )}
+            </div>
 
-            {/* Responsibilities */}
+            <p className="mt-6 leading-7 text-zinc-600">{project.description}</p>
+
             {project.responsibilities && (
-              <div className="mb-6">
-                <h4 className="text-sm font-semibold text-accent-400 uppercase tracking-wider mb-3">
-                  Key Responsibilities
-                </h4>
-                <ul className="space-y-2">
-                  {project.responsibilities.map((r, i) => (
-                    <li key={i} className="flex items-start text-gray-300 text-sm">
-                      <span className="text-accent-400 mr-2 mt-0.5 flex-shrink-0">&#9658;</span>
-                      {r}
+              <div className="mt-8">
+                <h4 className="text-sm font-semibold text-zinc-950">Key responsibilities</h4>
+                <ul className="mt-4 space-y-3">
+                  {project.responsibilities.map((r) => (
+                    <li key={r} className="flex gap-3 text-sm leading-6 text-zinc-600">
+                      <i className="fas fa-check mt-1.5 text-[10px] text-accent-600" aria-hidden />
+                      <span>{r}</span>
                     </li>
                   ))}
                 </ul>
               </div>
             )}
 
-            {/* Tech stack */}
-            <div className="flex flex-wrap gap-2 mb-6">
-              {project.technologies.map((tech, i) => (
-                <span key={i} className={`px-3 py-1 rounded-full text-sm font-medium border ${getTechnologyColor(tech.color)}`}>
-                  {tech.name}
-                </span>
+            <div className="mt-8 flex flex-wrap gap-2">
+              {project.technologies.map((t) => (
+                <Tag key={t.name}>{t.name}</Tag>
               ))}
             </div>
 
-            {/* Links */}
             {project.links && project.links.length > 0 && (
-              <div className="flex gap-3">
-                {project.links.map((link, i) => (
+              <div className="mt-8 flex flex-wrap gap-3">
+                {project.links.map((link) => (
                   <a
-                    key={i}
+                    key={link.url}
                     href={link.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center px-5 py-2.5 bg-accent-500/20 hover:bg-accent-500/30 border border-accent-500/40 hover:border-accent-500/60 text-accent-300 hover:text-accent-200 rounded-xl text-sm font-semibold transition-all duration-300"
+                    className={buttonClass(link.type === 'demo' ? 'primary' : 'secondary')}
                   >
-                    <i className={`fas ${link.type === 'github' ? 'fa-github' : 'fa-arrow-up-right-from-square'} mr-2`}></i>
-                    {link.type === 'github' ? 'Source Code' : 'Visit Live Site'}
+                    {linkLabel(link.type)}
+                    <i className={`${linkIcon(link.type)} text-xs`} aria-hidden />
                   </a>
                 ))}
               </div>
             )}
           </div>
 
-          {/* Right — features + live status */}
-          <div className="flex flex-col gap-4">
-            {/* Live status banner */}
-            <a
-              href="https://syncita.app"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-3 bg-emerald-500/10 border border-emerald-500/25 hover:bg-emerald-500/20 hover:border-emerald-500/50 rounded-2xl px-5 py-3 transition-all duration-300 group"
-            >
-              <span className="relative flex h-2.5 w-2.5 flex-shrink-0">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
-              </span>
-              <span className="text-emerald-300 group-hover:text-emerald-200 text-sm font-medium flex-1">Live in production · syncita.app</span>
-              <i className="fas fa-arrow-up-right-from-square text-emerald-400/60 group-hover:text-emerald-300 text-xs group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-300"></i>
-            </a>
-
-            {/* Feature cards */}
-            <div className="grid grid-cols-2 gap-3">
-              {project.features.map((feature, i) => (
-                <div key={i} className="bg-white/5 rounded-xl p-4 border border-white/10 hover:bg-white/10 transition-all duration-300">
-                  <div className={`flex items-center ${getFeatureColor(feature.color)} mb-1.5`}>
-                    <i className={`${feature.icon} mr-2 text-sm`}></i>
-                    <span className="font-semibold text-sm">{feature.title}</span>
-                  </div>
-                  <p className="text-gray-400 text-xs leading-tight">{feature.description}</p>
-                </div>
-              ))}
-            </div>
-
-            {/* Animated live activity mockup */}
+          {/* Visual */}
+          <div className="min-w-0 border-t border-zinc-200 bg-zinc-50 p-6 sm:p-8 lg:border-t-0 lg:border-l lg:p-12">
+            <div className="flex flex-col gap-6 lg:sticky lg:top-28">
+            {live && (
+              <a
+                href={live.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex items-center gap-3 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800 transition-colors hover:border-emerald-300"
+              >
+                <span className="relative flex h-2 w-2">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+                </span>
+                <span className="flex-1">Live in production · {live.url.replace(/^https?:\/\//, '')}</span>
+                <i
+                  className="fas fa-arrow-up-right-from-square text-xs text-emerald-600 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  aria-hidden
+                />
+              </a>
+            )}
             <SyncitaTabsMockup />
+            <FeatureList features={project.features} />
+            </div>
           </div>
         </div>
-      </div>
-    </div>
+      </article>
+    </Reveal>
   );
 };
 
 // ─── Regular Project Card ─────────────────────────────────────────────────────
 
-interface ProjectCardProps extends SharedCardProps {
-  index: number;
-}
-
-const ProjectCard: React.FC<ProjectCardProps> = ({ project, getTechnologyColor, getFeatureColor }) => {
+const ProjectCard: React.FC<{ project: Project }> = ({ project }) => {
   const [activeScreenshot, setActiveScreenshot] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
 
   const screenshots = project.screenshots ?? (project.image ? [project.image] : []);
   const labels = project.screenshotLabels;
 
-  const categoryIcon =
-    project.category.includes('Payment') ? 'fa-credit-card' :
-    project.category.includes('Restaurant') || project.category.includes('POS') ? 'fa-utensils' :
-    project.category.includes('Mobile') ? 'fa-mobile-screen' :
-    'fa-code';
-
   return (
     <>
-      <article className="group relative bg-white/5 backdrop-blur-xs border border-white/10 rounded-3xl overflow-hidden hover:bg-white/8 hover:border-white/20 hover:scale-[1.01] transition-all duration-500 shadow-lg hover:shadow-2xl">
-        <div className="p-8">
-          {/* Header */}
-          <div className="flex items-center mb-5">
-            <div className="w-14 h-14 bg-gradient-to-r from-accent-500/20 to-primary-700/40 rounded-2xl flex items-center justify-center mr-4 group-hover:scale-105 transition-all duration-300 border border-accent-500/20">
-              <i className={`fas ${categoryIcon} text-accent-300 text-xl`}></i>
-            </div>
-            <div>
-              <span className="text-accent-400 text-xs font-bold uppercase tracking-wider">
-                {project.category}
+      <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white">
+        {/* Gallery */}
+        {screenshots.length > 0 && (
+          <div className="border-b border-zinc-200 bg-zinc-100 p-4 sm:p-6">
+            <button
+              type="button"
+              onClick={() => setLightboxOpen(true)}
+              className="group relative block aspect-[16/10] w-full cursor-zoom-in overflow-hidden rounded-lg bg-zinc-900 ring-1 ring-black/5"
+              aria-label={`Open ${project.title} gallery`}
+            >
+              <img
+                src={screenshots[activeScreenshot]}
+                alt={labels?.[activeScreenshot] ?? `${project.title} screenshot ${activeScreenshot + 1}`}
+                className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.02]"
+                loading="lazy"
+              />
+              <span className="absolute right-3 bottom-3 inline-flex h-8 items-center gap-2 rounded-md bg-black/70 px-3 text-xs font-medium text-white opacity-0 backdrop-blur transition-opacity group-hover:opacity-100">
+                <i className="fas fa-expand text-[10px]" aria-hidden />
+                View full screen
               </span>
-              <h3 className="text-xl font-bold text-white">{project.title}</h3>
-            </div>
-          </div>
+            </button>
 
-          {/* Description */}
-          <p className="text-gray-300 leading-relaxed mb-5 group-hover:text-gray-200 transition-colors duration-300">
-            {project.description}
-          </p>
-
-          {/* Features */}
-          <div className="grid grid-cols-2 gap-2 mb-5">
-            {project.features.map((feature, i) => (
-              <div key={i} className="bg-white/5 rounded-lg p-3 border border-white/10 hover:bg-white/10 transition-all duration-300">
-                <div className={`flex items-center ${getFeatureColor(feature.color)} mb-1`}>
-                  <i className={`${feature.icon} mr-2 text-xs`}></i>
-                  <span className="font-semibold text-sm">{feature.title}</span>
-                </div>
-                <p className="text-gray-400 text-xs leading-tight">{feature.description}</p>
-              </div>
-            ))}
-          </div>
-
-          {/* Technologies */}
-          <div className="flex flex-wrap gap-2 mb-5">
-            {project.technologies.map((tech, i) => (
-              <span key={i} className={`px-3 py-1 rounded-full text-xs font-medium border ${getTechnologyColor(tech.color)}`}>
-                {tech.name}
-              </span>
-            ))}
-          </div>
-
-          {/* Screenshot gallery */}
-          {screenshots.length > 0 && (
-            <div className="mb-5">
-              {/* Main preview — click to open lightbox */}
-              <div
-                className="bg-white/5 rounded-2xl overflow-hidden border border-white/10 cursor-zoom-in group/img relative"
-                onClick={() => setLightboxOpen(true)}
-              >
-                <img
-                  src={screenshots[activeScreenshot]}
-                  alt={labels?.[activeScreenshot] ?? `${project.title} screenshot ${activeScreenshot + 1}`}
-                  className="w-full h-44 object-cover object-top group-hover/img:scale-[1.03] transition-transform duration-500"
-                />
-                <div className="absolute inset-0 bg-black/0 group-hover/img:bg-black/25 transition-colors duration-300 flex items-center justify-center">
-                  <span className="opacity-0 group-hover/img:opacity-100 transition-opacity duration-300 bg-black/70 text-white text-xs px-3 py-1.5 rounded-full backdrop-blur-sm">
-                    <i className="fas fa-expand mr-1.5"></i>View full screen
-                  </span>
-                </div>
-              </div>
-
-              {/* Caption below preview */}
-              {labels?.[activeScreenshot] && (
-                <p className="text-center text-gray-500 text-xs mt-2 px-2 leading-snug">
-                  {labels[activeScreenshot]}
-                </p>
-              )}
-
-              {/* Thumbnails */}
-              {screenshots.length > 1 && (
-                <div className="flex gap-2 mt-2 justify-center">
+            {screenshots.length > 1 && (
+              <div className="mt-4 flex items-center justify-between gap-4">
+                <p className="min-w-0 truncate text-xs text-zinc-500">{labels?.[activeScreenshot]}</p>
+                <div className="flex shrink-0 gap-2">
                   {screenshots.map((src, i) => (
                     <button
-                      key={i}
+                      key={src}
+                      type="button"
                       onClick={() => setActiveScreenshot(i)}
                       aria-label={labels?.[i] ?? `Screenshot ${i + 1}`}
-                      className={`relative w-11 h-8 rounded-md overflow-hidden border-2 transition-all duration-200 ${
-                        i === activeScreenshot
-                          ? 'border-accent-400 opacity-100 scale-110'
-                          : 'border-white/20 opacity-50 hover:opacity-80 hover:border-white/40'
+                      aria-pressed={i === activeScreenshot}
+                      className={`h-8 w-11 overflow-hidden rounded-md ring-1 transition-all ${
+                        i === activeScreenshot ? 'ring-2 ring-zinc-950' : 'opacity-60 ring-zinc-300 hover:opacity-100'
                       }`}
                     >
-                      <img src={src} alt="" className="w-full h-full object-cover object-top" />
+                      <img src={src} alt="" className="h-full w-full object-cover object-top" loading="lazy" />
                     </button>
                   ))}
                 </div>
-              )}
-            </div>
-          )}
-
-          {/* Company */}
-          {project.company && (
-            <div className="pt-5 border-t border-white/10">
-              <div className="flex items-center justify-center">
-                <div className="bg-white/10 rounded-2xl p-3 border border-white/20 max-w-44 h-14 flex items-center justify-center hover:bg-white/15 transition-all duration-300">
-                  <img
-                    src={project.company.logo}
-                    alt={project.company.name}
-                    className="max-h-7 w-auto object-contain opacity-80 hover:opacity-100 transition-opacity duration-300"
-                  />
-                </div>
               </div>
-              <p className="text-center text-gray-400 text-xs mt-2">{project.company.description}</p>
-            </div>
-          )}
+            )}
+          </div>
+        )}
 
-          {/* Links */}
-          {project.links && project.links.length > 0 && (
-            <div className="flex gap-3 mt-4 pt-4 border-t border-white/10">
-              {project.links.map((link, i) => (
+        <div className="flex flex-1 flex-col p-6 sm:p-8">
+          <p className="text-sm text-zinc-500">{project.category}</p>
+          <h3 className="mt-1 text-xl font-semibold tracking-tight text-zinc-950">{project.title}</h3>
+          <p className="mt-4 leading-7 text-zinc-600">{project.description}</p>
+
+          <div className="mt-6">
+            <FeatureList features={project.features} />
+          </div>
+
+          <div className="mt-6 flex flex-wrap gap-2">
+            {project.technologies.map((t) => (
+              <Tag key={t.name}>{t.name}</Tag>
+            ))}
+          </div>
+
+          <div className="mt-auto pt-8">
+            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-zinc-200 pt-6">
+              {project.company ? (
+                <div className="flex items-center gap-3">
+                  <span className="inline-flex h-9 items-center rounded-md bg-zinc-900 px-3">
+                    <img src={project.company.logo} alt={project.company.name} className="h-5 w-auto object-contain" />
+                  </span>
+                  <span className="text-xs text-zinc-500">{project.company.description}</span>
+                </div>
+              ) : (
+                <span className="inline-flex h-7 items-center rounded-full border border-zinc-200 px-3 text-xs font-medium text-zinc-600">
+                  {project.type === 'personal' ? 'Personal project' : project.type === 'freelance' ? 'Freelance' : 'Enterprise'}
+                </span>
+              )}
+
+              {project.links?.map((link) => (
                 <a
-                  key={i}
+                  key={link.url}
                   href={link.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center px-4 py-2 bg-accent-500/10 hover:bg-accent-500/20 border border-accent-500/30 text-accent-300 rounded-lg text-sm font-medium transition-colors duration-200"
+                  className="inline-flex items-center gap-2 text-sm font-medium text-zinc-900 hover:text-accent-700"
                 >
-                  <i className={`fas ${link.type === 'github' ? 'fa-github' : link.type === 'demo' ? 'fa-arrow-up-right-from-square' : 'fa-book'} mr-2`}></i>
-                  {link.type === 'github' ? 'Code' : link.type === 'demo' ? 'Live Site' : 'Case Study'}
+                  {linkLabel(link.type)}
+                  <i className={`${linkIcon(link.type)} text-xs`} aria-hidden />
                 </a>
               ))}
             </div>
-          )}
-
-          {/* Personal badge */}
-          {!project.company && (!project.links || project.links.length === 0) && (
-            <div className="text-center mt-2">
-              <span className="px-3 py-1 bg-primary-700/50 text-primary-300 text-xs font-semibold rounded-full border border-primary-600/30">
-                Personal Project
-              </span>
-            </div>
-          )}
+          </div>
         </div>
       </article>
 
@@ -951,4 +820,3 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, getTechnologyColor, 
 };
 
 export default Projects;
-
