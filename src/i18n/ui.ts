@@ -37,6 +37,7 @@ const en = {
   'projects.founder': 'Founder',
   'projects.responsibilities': 'Key responsibilities',
   'projects.live': 'Live in production',
+  'projects.whatsNew': "What's new",
   'projects.fullscreen': 'View full screen',
   'projects.openGallery': 'Open gallery',
   'projects.type.personal': 'Personal project',
@@ -81,6 +82,8 @@ const en = {
 
   'footer.rights': 'All rights reserved.',
   'footer.built': 'Designed & built by Dominic Alvarez',
+  'footer.role': 'Software Technical Lead & Founder',
+  'footer.localTime': 'local time',
 };
 
 export type UIKey = keyof typeof en;
@@ -116,6 +119,7 @@ const es: Record<UIKey, string> = {
   'projects.founder': 'Fundador',
   'projects.responsibilities': 'Responsabilidades clave',
   'projects.live': 'En producción',
+  'projects.whatsNew': 'Lo nuevo',
   'projects.fullscreen': 'Ver en pantalla completa',
   'projects.openGallery': 'Abrir galería',
   'projects.type.personal': 'Proyecto personal',
@@ -160,6 +164,8 @@ const es: Record<UIKey, string> = {
 
   'footer.rights': 'Todos los derechos reservados.',
   'footer.built': 'Diseñado y desarrollado por Dominic Alvarez',
+  'footer.role': 'Líder Técnico de Software y Fundador',
+  'footer.localTime': 'hora local',
 };
 
 export const dictionaries: Record<Locale, Record<UIKey, string>> = { en, es };

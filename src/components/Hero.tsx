@@ -1,11 +1,21 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import {
+  AnimatePresence,
+  motion,
+  useMotionTemplate,
+  useMotionValue,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from 'framer-motion';
 import type { HeroButton } from '../types/ui.types';
 import { usePortfolioConfig } from '../hooks/usePortfolioConfig';
 import { usePreferences } from '../context/preferences';
-import { Container, SplitText } from './ui/primitives';
+import { Container, MaskText } from './ui/primitives';
 import { buttonClass, renderInline } from './ui/helpers';
 import HeroOrbit from './HeroOrbit';
+import { BrandFor } from './ui/BrandIcon';
 
 interface HeroProps {
   greeting: string;
@@ -26,20 +36,20 @@ const CONFETTI_EMOJIS = ['⚡', '🚀', '💻', '🛠️', '🔥', '✨', '🎯'
 const EASE = [0.23, 1, 0.32, 1] as const;
 
 const STACK = [
-  { label: 'React', icon: 'fab fa-react' },
-  { label: 'TypeScript' },
-  { label: 'NestJS' },
-  { label: 'Node.js', icon: 'fab fa-node-js' },
-  { label: '.NET' },
-  { label: 'PostgreSQL' },
-  { label: 'Redis' },
-  { label: 'Prisma' },
-  { label: 'React Native', icon: 'fab fa-react' },
-  { label: 'Angular', icon: 'fab fa-angular' },
-  { label: 'Azure', icon: 'fab fa-microsoft' },
-  { label: 'AWS', icon: 'fab fa-aws' },
-  { label: 'Docker', icon: 'fab fa-docker' },
-  { label: 'Tailwind CSS' },
+  'React',
+  'TypeScript',
+  'NestJS',
+  'Node.js',
+  '.NET',
+  'PostgreSQL',
+  'Redis',
+  'Prisma',
+  'React Native',
+  'Angular',
+  'Azure',
+  'AWS',
+  'Docker',
+  'Tailwind CSS',
 ];
 
 /** Removes a leading emoji / symbol so the badge reads cleanly next to the status dot. */
@@ -70,6 +80,33 @@ const Hero: React.FC<HeroProps> = ({
   const contentY = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : 80]);
   const contentOpacity = useTransform(scrollYProgress, [0, 0.8], [1, reduce ? 1 : 0]);
   const orbitY = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : 140]);
+
+  // Pointer-reactive dot field: the grid lights up in the accent colour around the cursor,
+  // trailing it on a spring so it feels like light, not a cursor sticker. Fine pointers only.
+  const px = useMotionValue(-1000);
+  const py = useMotionValue(-1000);
+  const sx = useSpring(px, { stiffness: 140, damping: 22, mass: 0.6 });
+  const sy = useSpring(py, { stiffness: 140, damping: 22, mass: 0.6 });
+  const fieldMask = useMotionTemplate`radial-gradient(220px circle at ${sx}px ${sy}px, black 0%, rgb(0 0 0 / 0.35) 45%, transparent 100%)`;
+  const [pointerActive, setPointerActive] = useState(false);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || reduce || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    const move = (e: PointerEvent) => {
+      const r = el.getBoundingClientRect();
+      px.set(e.clientX - r.left);
+      py.set(e.clientY - r.top);
+      setPointerActive(true);
+    };
+    const leave = () => setPointerActive(false);
+    el.addEventListener('pointermove', move);
+    el.addEventListener('pointerleave', leave);
+    return () => {
+      el.removeEventListener('pointermove', move);
+      el.removeEventListener('pointerleave', leave);
+    };
+  }, [px, py, reduce]);
 
   // Easter egg: triple-click the heading
   const triggerConfetti = useCallback((e: React.MouseEvent) => {
@@ -143,6 +180,12 @@ const Hero: React.FC<HeroProps> = ({
       {backgroundEffects && (
         <div aria-hidden className="pointer-events-none absolute inset-0">
           <div className="bg-dots absolute inset-0 [mask-image:radial-gradient(ellipse_80%_70%_at_70%_35%,black,transparent)]" />
+          {!reduce && (
+            <motion.div
+              className="bg-dots-accent absolute inset-0 transition-opacity duration-500"
+              style={{ maskImage: fieldMask, WebkitMaskImage: fieldMask, opacity: pointerActive ? 1 : 0 }}
+            />
+          )}
           <div className="absolute -top-48 right-[-15%] h-[560px] w-[760px] rounded-full bg-[radial-gradient(closest-side,rgb(var(--glow)/0.16),transparent)]" />
           <div className="absolute top-1/3 -left-60 h-[420px] w-[520px] rounded-full bg-[radial-gradient(closest-side,rgb(139_92_246/0.08),transparent)]" />
           <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-bg" />
@@ -169,15 +212,17 @@ const Hero: React.FC<HeroProps> = ({
               className="mt-7 text-[2.6rem] leading-[1.04] font-semibold tracking-[-0.04em] text-fg sm:text-6xl lg:text-[4.5rem]"
             >
               <span onClick={triggerConfetti} className="block cursor-default select-none" title="👀">
-                <SplitText text={greeting} onView={false} delay={0.1} />
+                <MaskText text={greeting} onView={false} delay={0.12} stagger={0.06} />
               </span>
               {title.map((line, i) => (
                 <span key={i} className="block">
-                  <SplitText
+                  <MaskText
                     text={line}
                     onView={false}
-                    delay={0.3 + i * 0.1}
-                    wordClassName="bg-gradient-to-br from-fg-muted to-fg-subtle bg-clip-text pb-[0.08em] text-transparent"
+                    delay={0.32 + i * 0.12}
+                    stagger={0.06}
+                    wordClassName="text-fg-muted"
+                    markLastWord={i === title.length - 1 ? 1.15 : undefined}
                   />
                 </span>
               ))}
@@ -247,8 +292,8 @@ const Hero: React.FC<HeroProps> = ({
           <div className="flex shrink-0 animate-marquee items-center gap-10 pr-10 [--marquee-duration:45s] group-hover:[animation-play-state:paused]" aria-hidden>
             {[...STACK, ...STACK].map((s, i) => (
               <span key={i} className="flex items-center gap-2.5 font-mono text-[13px] whitespace-nowrap text-fg-subtle transition-colors hover:text-fg">
-                {s.icon ? <i className={`${s.icon} text-base`} /> : <span className="h-1 w-1 rounded-full bg-fg-subtle" />}
-                {s.label}
+                <BrandFor label={s} size={16} />
+                {s}
               </span>
             ))}
           </div>

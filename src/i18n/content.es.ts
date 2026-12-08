@@ -11,21 +11,27 @@ export const esProjects: Record<string, ProjectOverride> = {
   syncita: {
     category: 'Plataforma SaaS · Fundador',
     description:
-      'Fundador y creador. SaaS multi-tenant para gestión de citas y negocios basados en tratamientos (clínicas, salones, terapeutas). Sistema en producción con clientes reales: monorepo full-stack en TypeScript con API en NestJS, frontend en React 19, base de datos multi-tenant en PostgreSQL, throttling con Redis, integración de agentes de IA con Langfuse e infraestructura self-hosted en Coolify.',
+      'Fundador y arquitecto único de Syncita, la plataforma de agendamiento inteligente para negocios de servicios en Ecuador: clínicas, spas, salones, gimnasios y más. Un SaaS en producción que automatiza citas, cobros y recordatorios de punta a punta: un agente de IA en WhatsApp agenda 24/7, las facturas electrónicas autorizadas por el SRI se emiten solas y Payphone procesa los pagos en línea. Monorepo en TypeScript: API en NestJS 11, cliente en React 19, PostgreSQL multi-tenant con Prisma, Redis e infraestructura self-hosted en Coolify.',
     responsibilities: [
       'Arquitecto único y fundador: producto, backend, frontend y DevOps en uno',
-      'Infraestructura cloud en AWS (S3 para almacenamiento, SES para email transaccional) + self-hosted con Coolify',
-      'Pagos en línea con Payphone: suscripciones, ciclos de facturación, periodos de prueba y de gracia, e integración de webhooks',
-      'Integración de IA: asistente de WhatsApp con agentes LLM que usan herramientas y observabilidad completa con trazas de Langfuse',
-      'Arquitectura orientada a eventos en NestJS: colas Bull, jobs en segundo plano, gateways WebSocket y tareas cron',
-      'Aislamiento multi-tenant a nivel de fila: más de 15 módulos de negocio con guards de Prisma por tenant',
-      'WhatsApp Business API para recordatorios, confirmaciones y respuestas automáticas con IA',
+      'Agente de IA en WhatsApp sobre la Cloud API de Meta: tool calling con varios proveedores de LLM, traspaso a humano y trazas completas con Langfuse',
+      'Facturación electrónica SRI: facturas y notas de crédito firmadas con XAdES-BES por negocio y establecimiento',
+      'Pagos con Payphone: suscripciones, periodos de prueba y de gracia, links de pago y recordatorios automáticos de deudas',
+      'Aislamiento multi-tenant a nivel de fila en más de 15 módulos, y multi-sede con horarios y zonas horarias por sucursal',
+      'Tiempo real con gateways de Socket.IO, tareas programadas y Redis; AWS S3/SES; despliegues self-hosted en Coolify',
       'Sistema de errores tipado de punta a punta con códigos estructurados (backend → registro en frontend)',
+    ],
+    highlights: [
+      { icon: 'fab fa-whatsapp', title: 'Agente IA con traspaso a humano', description: 'Agenda 24/7 por WhatsApp y pasa la conversación al equipo cuando hace falta, con botón de parada de emergencia.', when: 'dic 2026' },
+      { icon: 'fas fa-link', title: 'Links de pago y cobro de deudas', description: 'Un link de Payphone por cada saldo pendiente, enviado automáticamente.', when: 'dic 2026' },
+      { icon: 'fas fa-stamp', title: 'Fidelización en la billetera', description: 'Tarjetas de sellos como pases de Google y Apple Wallet, check-in con QR y reseñas verificadas.', when: 'nov 2026' },
+      { icon: 'fas fa-cube', title: 'Visor clínico 3D', description: 'Modelos STL, PLY, OBJ y GLB, compartidos con laboratorios mediante un PIN.', when: 'nov 2026' },
+      { icon: 'fas fa-code-branch', title: 'Multi-sede', description: 'Horarios, zonas horarias, personal, reservas públicas y facturación SRI por sucursal.', when: 'oct 2026' },
     ],
     features: [
       { title: 'Multi-tenant', description: 'Aislamiento por espacio' },
-      { title: 'Tiempo real', description: 'Redis + colas' },
-      { title: 'Agentes IA', description: 'Langfuse + ruteo LLM' },
+      { title: 'Tiempo real', description: 'Socket.IO + Redis' },
+      { title: 'Agentes IA', description: 'Multi-LLM + Langfuse' },
       { title: 'Producción', description: 'Self-hosted, observable' },
     ],
   },
@@ -103,6 +109,7 @@ export const esContent: DeepPartial<PortfolioConfig> = {
     skills: [
       { name: 'Frontend', icon: 'fas fa-code', color: 'primary', skills: ['React', 'Angular', 'Vue', 'TypeScript', 'Blazor'] },
       { name: 'Backend', icon: 'fas fa-server', color: 'accent', skills: ['.NET Core', 'Node.js', 'SQL Server', 'Azure', 'AWS'] },
+      { name: 'Ingeniería con IA', icon: 'fas fa-wand-magic-sparkles', color: 'primary', skills: ['Claude Code', 'MCP', 'Vercel AI SDK', 'Agentes LLM'] },
     ],
     languages: [
       { name: 'Español', level: 'Native', proficiency: 100, countryCode: 'ES', flag: '🇪🇸' },

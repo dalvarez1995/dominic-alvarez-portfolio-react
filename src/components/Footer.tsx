@@ -2,15 +2,38 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { usePortfolioConfig } from '../hooks/usePortfolioConfig';
 import { usePreferences } from '../context/preferences';
-import { Container, Monogram } from './ui/primitives';
+import { Container, Monogram, Rule } from './ui/primitives';
 import { LanguageSwitch, ThemeToggle } from './ui/Controls';
+
+const TIME_ZONE = 'America/Guayaquil';
+
+const formatTime = (locale: string) =>
+  new Intl.DateTimeFormat(locale === 'es' ? 'es-EC' : 'en-US', {
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone: TIME_ZONE,
+  }).format(new Date());
+
+/** Live local time in Guayaquil, refreshed every 30s. */
+function useLocalTime(locale: string) {
+  const [time, setTime] = useState(() => formatTime(locale));
+  useEffect(() => {
+    setTime(formatTime(locale));
+    const id = setInterval(() => setTime(formatTime(locale)), 30_000);
+    return () => clearInterval(id);
+  }, [locale]);
+  return time;
+}
 
 export default function Footer() {
   const { config } = usePortfolioConfig();
-  const { t } = usePreferences();
-  const { personal, contact } = config;
+  const { t, locale } = usePreferences();
+  const { personal, contact, navigation } = config;
   const currentYear = new Date().getFullYear();
   const [showTop, setShowTop] = useState(false);
+  const time = useLocalTime(locale);
+  const location = config.about.location;
+  const shortName = personal.name.split(' ').slice(0, 2).join(' ');
 
   useEffect(() => {
     const onScroll = () => setShowTop(window.scrollY > 800);
@@ -18,22 +41,60 @@ export default function Footer() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  const go = (href: string) => document.querySelector(href)?.scrollIntoView({ behavior: 'smooth' });
+  const links = navigation.filter((item) => item.href !== '#home');
+
   return (
-    <footer className="relative overflow-hidden border-t border-line bg-bg">
+    <footer className="relative bg-bg">
       <Container>
-        <div className="flex flex-col gap-8 py-10 md:flex-row md:items-center md:justify-between">
-          <div className="flex items-center gap-3">
-            <Monogram size={32} />
-            <div className="text-sm">
-              <p className="font-medium text-fg">{personal.name}</p>
-              <p className="text-xs text-fg-muted">
-                &copy; {currentYear} DomalTech. {t('footer.rights')}
-              </p>
+        <Rule />
+        <div className="grid grid-cols-1 gap-10 py-14 md:grid-cols-12 md:gap-8 md:py-16">
+          {/* Identity */}
+          <div className="md:col-span-5">
+            <div className="flex items-center gap-3">
+              <Monogram size={36} />
+              <div>
+                <p className="text-[15px] font-semibold tracking-tight text-fg">{shortName}</p>
+                <p className="text-sm text-fg-muted">{t('footer.role')}</p>
+              </div>
             </div>
+            {location && (
+              <p className="mt-6 flex items-center gap-2 text-sm text-fg-muted">
+                <span className="relative flex h-1.5 w-1.5">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
+                  <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                </span>
+                <span>
+                  {location.city ?? location.country} · {t('footer.localTime')}{' '}
+                  <time className="font-medium text-fg tabular-nums">{time}</time>
+                </span>
+              </p>
+            )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="flex items-center">
+          {/* Navigation */}
+          <nav aria-label="Footer" className="md:col-span-3">
+            <ul className="grid grid-cols-2 gap-x-6 gap-y-3 text-sm md:grid-cols-1">
+              {links.map((item) => (
+                <li key={item.href}>
+                  <a
+                    href={item.href}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      go(item.href);
+                    }}
+                    className="text-fg-muted transition-colors duration-200 hover:text-fg"
+                  >
+                    {item.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          {/* Elsewhere + preferences */}
+          <div className="flex flex-col gap-5 md:col-span-4 md:items-end">
+            <div className="-ml-2.5 flex items-center md:-mr-2.5 md:ml-0">
               {contact.social.map((s) => (
                 <a
                   key={s.name}
@@ -41,25 +102,26 @@ export default function Footer() {
                   target={s.url.startsWith('mailto:') ? undefined : '_blank'}
                   rel="noopener noreferrer"
                   aria-label={s.name}
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-fg-muted transition-[color,background-color,transform] duration-200 hover:bg-card-muted hover:text-fg active:scale-[0.94]"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-fg-muted transition-[color,background-color,transform] duration-200 hover:bg-card-muted hover:text-fg active:scale-[0.94]"
                 >
                   <i className={`${s.icon} text-base`} aria-hidden />
                 </a>
               ))}
             </div>
-            <span className="h-5 w-px bg-line" aria-hidden />
-            <LanguageSwitch id="lang-footer" />
-            <ThemeToggle />
+            <div className="flex items-center gap-2">
+              <LanguageSwitch id="lang-footer" />
+              <ThemeToggle />
+            </div>
           </div>
         </div>
-      </Container>
 
-      {/* Oversized wordmark */}
-      <div aria-hidden className="pointer-events-none -mb-[0.22em] select-none">
-        <p className="text-center text-[11.5vw] leading-none font-semibold tracking-[-0.06em] whitespace-nowrap text-gradient opacity-[0.07]">
-          Dominic Alvarez
-        </p>
-      </div>
+        <div className="flex flex-col gap-2 border-t border-line py-6 text-xs text-fg-subtle sm:flex-row sm:items-center sm:justify-between">
+          <p>
+            &copy; {currentYear} DomalTech. {t('footer.rights')}
+          </p>
+          <p>{t('footer.built')}</p>
+        </div>
+      </Container>
 
       <AnimatePresence>
         {showTop && (

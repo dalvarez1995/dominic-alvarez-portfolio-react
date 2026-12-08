@@ -145,6 +145,19 @@
     background: rgb(var(--glow) / 0.25);
   }
 
+  /* Browser surfaces carry the palette too */
+  html {
+    scrollbar-color: var(--line-strong) var(--bg);
+    scrollbar-width: thin;
+  }
+  input,
+  textarea {
+    caret-color: var(--accent);
+  }
+  a {
+    text-underline-offset: 0.22em;
+  }
+
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-accent;
   }
@@ -173,6 +186,12 @@
   background-size: 24px 24px;
 }
 
+/* Accent copy of the dot grid, revealed around the pointer in the hero */
+.bg-dots-accent {
+  background-image: radial-gradient(rgb(var(--glow) / 0.75) 1.25px, transparent 1.5px);
+  background-size: 24px 24px;
+}
+
 /* Fine film grain over hero / contact for depth */
 .grain::after {
   content: "";
@@ -184,27 +203,6 @@
 }
 .dark .grain::after {
   opacity: 0.06;
-}
-
-/* Gradient text used sparingly in headings */
-.text-gradient {
-  background: linear-gradient(180deg, var(--fg) 30%, color-mix(in oklab, var(--fg) 45%, transparent));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-.text-shimmer {
-  background: linear-gradient(
-    110deg,
-    var(--fg-subtle) 35%,
-    var(--fg) 50%,
-    var(--fg-subtle) 65%
-  );
-  background-size: 200% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
 }
 
 /* Theme switch: circular reveal via the View Transitions API */

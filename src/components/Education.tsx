@@ -117,7 +117,7 @@ const Education: React.FC<EducationProps> = ({ title, description, stats, certif
 
   return (
     <Section id="education" className={className}>
-      <SectionHeader index="03" eyebrow={t('edu.eyebrow')} title={title} description={description} />
+      <SectionHeader title={title} description={description} />
 
       {/* Stats */}
       <Reveal>

@@ -1,19 +1,20 @@
 import React from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Monogram } from './ui/primitives';
+import { BrandFor } from './ui/BrandIcon';
 
-type Chip = { label: string; icon?: string; angle: number };
+type Chip = { label: string; angle: number };
 
 const INNER: Chip[] = [
-  { label: 'React', icon: 'fab fa-react', angle: -30 },
-  { label: 'Node.js', icon: 'fab fa-node-js', angle: 90 },
-  { label: 'TS', angle: 210 },
+  { label: 'React', angle: -30 },
+  { label: 'Node.js', angle: 90 },
+  { label: 'TypeScript', angle: 210 },
 ];
 const OUTER: Chip[] = [
   { label: '.NET', angle: 10 },
-  { label: 'AWS', icon: 'fab fa-aws', angle: 80 },
-  { label: 'Postgres', angle: 150 },
-  { label: 'Docker', icon: 'fab fa-docker', angle: 215 },
+  { label: 'AWS', angle: 80 },
+  { label: 'PostgreSQL', angle: 150 },
+  { label: 'Docker', angle: 215 },
   { label: 'NestJS', angle: 280 },
 ];
 
@@ -37,7 +38,7 @@ const ChipNode: React.FC<{ chip: Chip; radius: number; reverseClass: string; del
           transition={{ duration: 0.6, ease: EASE, delay }}
           className="flex h-9 items-center gap-2 rounded-full border border-line bg-card/90 px-3 font-mono text-[11px] font-medium whitespace-nowrap text-fg shadow-card backdrop-blur"
         >
-          {chip.icon ? <i className={`${chip.icon} text-[13px] text-fg-muted`} aria-hidden /> : null}
+          <BrandFor label={chip.label} size={13} className="text-fg-muted" />
           {chip.label}
         </motion.div>
       </div>

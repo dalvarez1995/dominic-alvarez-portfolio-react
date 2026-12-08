@@ -47,7 +47,7 @@ const About: React.FC<AboutProps> = ({ description, stats, skills, location, lan
 
   return (
     <Section id="about" className={className}>
-      <SectionHeader index="01" eyebrow={t('about.eyebrow')} title={t('about.title')} />
+      <SectionHeader title={t('about.title')} />
 
       <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
         {/* Narrative + expertise */}

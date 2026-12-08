@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import { motion, AnimatePresence, type Variants } from 'framer-motion';
-import type { Project } from '../types/project.types';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import type { Project, ProjectHighlight } from '../types/project.types';
 import { usePreferences } from '../context/preferences';
 import { Reveal, Section, SectionHeader, SpotlightCard, Tag } from './ui/primitives';
 import { buttonClass, staggerChild, staggerParent } from './ui/helpers';
@@ -141,13 +141,12 @@ interface ProjectsProps {
 }
 
 const Projects: React.FC<ProjectsProps> = ({ title, description, projects, cta, className = '' }) => {
-  const { t } = usePreferences();
   const flagship = projects.find((p) => p.flagship);
   const regularProjects = projects.filter((p) => !p.flagship);
 
   return (
     <Section id="projects" tone="subtle" className={className}>
-      <SectionHeader index="02" eyebrow={t('projects.eyebrow')} title={title} description={description} />
+      <SectionHeader title={title} description={description} />
 
       {flagship && <FlagshipCard project={flagship} />}
 
@@ -185,421 +184,6 @@ const Projects: React.FC<ProjectsProps> = ({ title, description, projects, cta, 
   );
 };
 
-// ─── Flagship (Syncita) mockup ────────────────────────────────────────────────
-
-// Tabs-based animated mockup for the Syncita flagship card
-const SYNCITA_TABS = ['Dashboard', 'Agenda', 'IA', 'Pagos'] as const;
-
-const tabVariants: Variants = {
-  enter: { opacity: 0, y: 6 },
-  center: { opacity: 1, y: 0 },
-  exit: { opacity: 0, y: -6 },
-};
-
-const SyncitaTabsMockup: React.FC = () => {
-  const [active, setActive] = useState<number>(0);
-  const [isPaused, setIsPaused] = useState(false);
-
-  // Sparkline path — sweeping upward trend
-  const sparkPoints = [40, 35, 38, 30, 33, 25, 28, 18, 22, 14, 10, 6];
-  const sparkW = 240;
-  const sparkH = 56;
-  const sparkPath = sparkPoints
-    .map((y, i) => {
-      const x = (i / (sparkPoints.length - 1)) * sparkW;
-      return `${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y}`;
-    })
-    .join(' ');
-  const sparkArea = `${sparkPath} L ${sparkW} ${sparkH} L 0 ${sparkH} Z`;
-
-  // Calendar data for Agenda tab
-  const bookedCells = new Set([1, 3, 5, 8, 9, 12, 14, 17, 19, 22, 24, 25]);
-
-  useEffect(() => {
-    if (isPaused) return;
-    const timer = setInterval(() => {
-      setActive(prev => (prev + 1) % SYNCITA_TABS.length);
-    }, 4500);
-    return () => clearInterval(timer);
-  }, [isPaused]);
-
-  return (
-    <div
-      className="relative"
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
-    >
-      <div className="relative overflow-hidden rounded-xl bg-ink ring-1 ring-black/5 shadow-[0_24px_48px_-24px_rgba(11,18,32,0.45)]">
-        {/* Subtle grid background */}
-        <div
-          className="absolute inset-0 opacity-[0.04] pointer-events-none"
-          style={{
-            backgroundImage:
-              'linear-gradient(rgba(255,255,255,0.5) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.5) 1px, transparent 1px)',
-            backgroundSize: '24px 24px',
-          }}
-        />
-
-        {/* Window header */}
-        <div className="relative flex items-center justify-between px-4 py-2.5 border-b border-white/5 bg-slate-950/60 backdrop-blur-sm">
-          <div className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-red-400/70"></span>
-            <span className="w-2.5 h-2.5 rounded-full bg-yellow-400/70"></span>
-            <span className="w-2.5 h-2.5 rounded-full bg-green-400/70"></span>
-          </div>
-          <div className="flex items-center gap-2 text-[11px] text-emerald-300/80">
-            <span className="relative flex h-1.5 w-1.5">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-400"></span>
-            </span>
-            <span className="font-mono uppercase tracking-wider">Live</span>
-          </div>
-          <a
-            href="https://syncita.app"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-[11px] text-white/40 hover:text-cyan-300 transition-colors font-mono"
-          >
-            syncita.app
-          </a>
-        </div>
-
-        {/* Tab bar */}
-        <div className="relative flex px-1 border-b border-white/5 bg-slate-950/30">
-          {SYNCITA_TABS.map((tab, i) => (
-            <button
-              key={tab}
-              onClick={() => setActive(i)}
-              className={`relative px-3.5 py-2 text-[10px] font-semibold tracking-wide transition-colors duration-200 ${
-                active === i ? 'text-cyan-300' : 'text-white/35 hover:text-white/60'
-              }`}
-            >
-              {tab}
-              {active === i && (
-                <motion.div
-                  layoutId="syncita-tab-bar"
-                  className="absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-cyan-400 to-cyan-300 rounded-t-full"
-                  transition={{ type: 'spring', stiffness: 400, damping: 30 }}
-                />
-              )}
-            </button>
-          ))}
-          {/* Progress indicator dots */}
-          <div className="ml-auto flex items-center gap-1 px-3">
-            {SYNCITA_TABS.map((_, i) => (
-              <button
-                key={i}
-                onClick={() => setActive(i)}
-                className={`w-1 h-1 rounded-full transition-all duration-300 ${
-                  active === i ? 'bg-cyan-400 w-3' : 'bg-white/20'
-                }`}
-              />
-            ))}
-          </div>
-        </div>
-
-        {/* Tab content */}
-        <div className="relative p-4" style={{ minHeight: 232 }}>
-          <AnimatePresence mode="wait">
-
-            {/* ── Dashboard ── */}
-            {active === 0 && (
-              <motion.div key="dashboard" variants={tabVariants} initial="enter" animate="center" exit="exit" transition={{ duration: 0.22 }} className="space-y-3">
-                {/* Revenue panel */}
-                <div className="relative bg-gradient-to-br from-cyan-500/10 via-cyan-500/5 to-transparent border border-cyan-400/20 rounded-xl p-4 overflow-hidden">
-                  <div className="relative z-10">
-                    <div className="flex items-center justify-between mb-1">
-                      <div className="text-[10px] text-cyan-300/70 uppercase tracking-wider font-semibold">Ingresos · Hoy</div>
-                      <div className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30">
-                        <i className="fas fa-arrow-trend-up text-emerald-400 text-[9px]"></i>
-                        <span className="text-emerald-300 text-[10px] font-bold">+28.4%</span>
-                      </div>
-                    </div>
-                    <div className="flex items-baseline gap-1.5 mb-1">
-                      <span className="font-display font-black text-3xl text-white tracking-tight syncita-shimmer">$12,847</span>
-                      <span className="text-white/40 text-xs font-mono">.50</span>
-                    </div>
-                    <div className="text-[10px] text-white/40">vs $9,998 ayer</div>
-                  </div>
-                  <svg className="absolute inset-x-0 bottom-0 w-full h-14 pointer-events-none" viewBox={`0 0 ${sparkW} ${sparkH}`} preserveAspectRatio="none">
-                    <defs>
-                      <linearGradient id="st-sparkArea" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#22d3ee" stopOpacity="0.45" />
-                        <stop offset="100%" stopColor="#22d3ee" stopOpacity="0" />
-                      </linearGradient>
-                      <linearGradient id="st-sparkLine" x1="0" y1="0" x2="1" y2="0">
-                        <stop offset="0%" stopColor="#0891b2" />
-                        <stop offset="100%" stopColor="#67e8f9" />
-                      </linearGradient>
-                    </defs>
-                    <path d={sparkArea} fill="url(#st-sparkArea)" />
-                    <path className="syncita-spark-line" d={sparkPath} fill="none" stroke="url(#st-sparkLine)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                    <circle className="syncita-spark-dot" cx={sparkW} cy={sparkPoints[sparkPoints.length - 1]} r="3.5" fill="#67e8f9">
-                      <animate attributeName="r" values="3.5;5;3.5" dur="1.6s" repeatCount="indefinite" />
-                    </circle>
-                  </svg>
-                </div>
-                {/* Stats strip */}
-                <div className="grid grid-cols-3 gap-2">
-                  {[
-                    { icon: 'fa-calendar-check', label: 'Citas hoy', value: '847', color: 'cyan' },
-                    { icon: 'fa-comment-dots', label: 'WhatsApp', value: '1.2k', color: 'green' },
-                    { icon: 'fa-bolt', label: 'IA replies', value: '124', color: 'purple' },
-                  ].map((s, i) => (
-                    <div key={i} className="flex items-center gap-2 bg-white/[0.03] border border-white/10 rounded-lg px-2.5 py-2">
-                      <div className={`w-7 h-7 rounded-md flex items-center justify-center flex-shrink-0 ${s.color === 'cyan' ? 'bg-cyan-500/15 text-cyan-300' : s.color === 'green' ? 'bg-emerald-500/15 text-emerald-300' : 'bg-purple-500/15 text-purple-300'}`}>
-                        <i className={`fas ${s.icon} text-[11px]`}></i>
-                      </div>
-                      <div className="min-w-0 leading-tight">
-                        <div className="text-white font-bold text-sm font-display">{s.value}</div>
-                        <div className="text-[9px] text-white/40 uppercase tracking-wider">{s.label}</div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </motion.div>
-            )}
-
-            {/* ── Agenda ── */}
-            {active === 1 && (
-              <motion.div key="agenda" variants={tabVariants} initial="enter" animate="center" exit="exit" transition={{ duration: 0.22 }} className="space-y-3">
-                <div className="grid grid-cols-5 gap-3">
-                  {/* Calendar */}
-                  <div className="col-span-2 bg-white/[0.03] border border-white/10 rounded-xl p-3">
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="text-white/80 text-[10px] font-semibold">Mayo 2025</span>
-                      <span className="text-[9px] text-cyan-400 font-mono bg-cyan-400/10 px-1.5 py-0.5 rounded">hoy 12</span>
-                    </div>
-                    <div className="grid grid-cols-7 gap-0.5 text-center mb-1">
-                      {['L', 'M', 'X', 'J', 'V', 'S', 'D'].map((d, i) => (
-                        <span key={i} className="text-[7px] text-white/30 font-mono">{d}</span>
-                      ))}
-                    </div>
-                    <div className="grid grid-cols-7 gap-0.5">
-                      {Array.from({ length: 28 }).map((_, i) => {
-                        const isBooked = bookedCells.has(i);
-                        const isToday = i === 9;
-                        return (
-                          <div
-                            key={i}
-                            className={`relative aspect-square rounded-[3px] flex items-center justify-center text-[7px] font-mono ${
-                              isToday ? 'bg-cyan-400/30 border border-cyan-300 text-white font-bold'
-                              : isBooked ? 'bg-emerald-500/20 border border-emerald-500/30 text-emerald-200'
-                              : 'bg-white/[0.04] border border-white/5 text-white/30'
-                            }`}
-                          >
-                            {i + 1}
-                            {isBooked && (
-                              <span className="absolute -bottom-0.5 left-1/2 -translate-x-1/2 w-0.5 h-0.5 rounded-full bg-emerald-400 syncita-cell-pulse" style={{ animationDelay: `${i * 200}ms` }} />
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                  {/* Appointment list */}
-                  <div className="col-span-3 flex flex-col gap-2">
-                    <div className="text-[10px] text-white/50 uppercase tracking-wider font-semibold mb-0.5">Próximas citas</div>
-                    {[
-                      { time: '10:00 AM', name: 'Ana García', doctor: 'Dr. López', type: 'Consulta', color: 'cyan' },
-                      { time: '02:30 PM', name: 'Carlos R.', doctor: 'Dra. Mora', type: 'Control', color: 'purple' },
-                      { time: '04:00 PM', name: 'María S.', doctor: 'Dr. Vega', type: 'Terapia', color: 'emerald' },
-                    ].map((apt, i) => (
-                      <div key={i} className="flex items-center gap-2.5 bg-white/[0.04] border border-white/8 rounded-lg px-3 py-2">
-                        <div className={`text-[10px] font-mono font-bold shrink-0 ${apt.color === 'cyan' ? 'text-cyan-300' : apt.color === 'purple' ? 'text-purple-300' : 'text-emerald-300'}`}>
-                          {apt.time}
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <div className="text-white/90 text-[10px] font-semibold truncate">{apt.name}</div>
-                          <div className="text-white/40 text-[9px] truncate">{apt.doctor}</div>
-                        </div>
-                        <span className={`text-[8px] px-1.5 py-0.5 rounded font-semibold shrink-0 ${apt.color === 'cyan' ? 'bg-cyan-500/15 text-cyan-300' : apt.color === 'purple' ? 'bg-purple-500/15 text-purple-300' : 'bg-emerald-500/15 text-emerald-300'}`}>
-                          {apt.type}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </motion.div>
-            )}
-
-            {/* ── IA ── */}
-            {active === 2 && (
-              <motion.div key="ia" variants={tabVariants} initial="enter" animate="center" exit="exit" transition={{ duration: 0.22 }}>
-                <div className="bg-white/[0.03] border border-white/10 rounded-xl p-3 flex flex-col gap-2.5">
-                  <div className="flex items-center justify-between pb-2 border-b border-white/5">
-                    <div className="flex items-center gap-2">
-                      <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center">
-                        <i className="fas fa-robot text-white text-[10px]"></i>
-                      </div>
-                      <div>
-                        <div className="text-white/90 text-[10px] font-semibold leading-none">Agente IA · Syncita</div>
-                        <div className="text-[8px] text-white/40">Langfuse · GPT-4o routing</div>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                      <span className="text-[9px] text-emerald-400 font-mono">online</span>
-                    </div>
-                  </div>
-                  {/* Exchange 1 */}
-                  <div className="flex justify-end">
-                    <div className="max-w-[80%] bg-cyan-500/15 border border-cyan-400/20 rounded-xl rounded-tr-sm px-3 py-2">
-                      <p className="text-white/90 text-[10px] leading-snug">Quiero agendar para mañana a las 3pm con el Dr. López</p>
-                    </div>
-                  </div>
-                  <div className="flex justify-start gap-1.5">
-                    <div className="w-5 h-5 rounded-md bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center shrink-0 mt-0.5">
-                      <i className="fas fa-robot text-white text-[8px]"></i>
-                    </div>
-                    <div className="bg-white/[0.06] border border-white/10 rounded-xl rounded-tl-sm px-3 py-2 max-w-[80%]">
-                      <div className="syncita-typing-cycle">
-                        <p className="syncita-typing-msg text-white/85 text-[10px] leading-snug">✓ Listo, María. Cita confirmada mañana 3:00 PM con Dr. López. Te enviaré recordatorio vía WhatsApp.</p>
-                        <div className="syncita-typing-dots flex items-center gap-1 py-1">
-                          <span className="w-1.5 h-1.5 rounded-full bg-white/50 syncita-dot syncita-dot-1"></span>
-                          <span className="w-1.5 h-1.5 rounded-full bg-white/50 syncita-dot syncita-dot-2"></span>
-                          <span className="w-1.5 h-1.5 rounded-full bg-white/50 syncita-dot syncita-dot-3"></span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  {/* Exchange 2 */}
-                  <div className="flex justify-end">
-                    <div className="max-w-[80%] bg-cyan-500/15 border border-cyan-400/20 rounded-xl rounded-tr-sm px-3 py-2">
-                      <p className="text-white/90 text-[10px] leading-snug">¿Cuántos pacientes tengo esta semana?</p>
-                    </div>
-                  </div>
-                  <div className="flex justify-start gap-1.5">
-                    <div className="w-5 h-5 rounded-md bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center shrink-0 mt-0.5">
-                      <i className="fas fa-robot text-white text-[8px]"></i>
-                    </div>
-                    <div className="bg-white/[0.06] border border-white/10 rounded-xl rounded-tl-sm px-3 py-2 max-w-[80%]">
-                      <p className="text-white/85 text-[10px] leading-snug">Tienes <span className="text-cyan-300 font-semibold">23 citas</span> esta semana — 8 hoy, 6 mañana y 9 el resto.</p>
-                    </div>
-                  </div>
-                </div>
-              </motion.div>
-            )}
-
-            {/* ── Pagos ── */}
-            {active === 3 && (
-              <motion.div key="pagos" variants={tabVariants} initial="enter" animate="center" exit="exit" transition={{ duration: 0.22 }} className="space-y-3">
-                {/* Summary header */}
-                <div className="flex items-center justify-between bg-gradient-to-r from-emerald-500/10 to-cyan-500/10 border border-emerald-400/20 rounded-xl px-4 py-3">
-                  <div>
-                    <div className="text-[9px] text-white/50 uppercase tracking-wider mb-0.5">Total · Mayo</div>
-                    <div className="text-xl font-black text-white font-display tracking-tight syncita-shimmer">$38,290</div>
-                  </div>
-                  <div className="text-right">
-                    <div className="flex items-center gap-1 justify-end mb-0.5">
-                      <i className="fas fa-arrow-trend-up text-emerald-400 text-[10px]"></i>
-                      <span className="text-emerald-300 text-[11px] font-bold">+14.2%</span>
-                    </div>
-                    <div className="text-[9px] text-white/40">vs Abril</div>
-                  </div>
-                </div>
-                {/* Transaction list */}
-                <div className="space-y-2">
-                  {[
-                    { desc: 'Consulta · Dra. Mora', amount: '+$45.00', time: 'hace 12 min', status: 'confirmado', color: 'emerald' },
-                    { desc: 'Suscripción Pro · Clínica Central', amount: '+$120.00', time: 'hace 1 h', status: 'confirmado', color: 'emerald' },
-                    { desc: 'Reembolso · Carlos R.', amount: '-$30.00', time: 'ayer', status: 'procesado', color: 'amber' },
-                    { desc: 'Consulta · Dr. Vega', amount: '+$60.00', time: 'ayer', status: 'confirmado', color: 'emerald' },
-                  ].map((tx, i) => (
-                    <div key={i} className="flex items-center gap-3 bg-white/[0.03] border border-white/8 rounded-lg px-3 py-2">
-                      <div className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${tx.color === 'emerald' ? 'bg-emerald-500/15 text-emerald-300' : 'bg-amber-500/15 text-amber-300'}`}>
-                        <i className={`fas ${tx.color === 'emerald' ? 'fa-arrow-down' : 'fa-arrow-up'} text-[10px]`}></i>
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="text-white/90 text-[10px] font-semibold truncate">{tx.desc}</div>
-                        <div className="text-white/35 text-[9px]">{tx.time} · Payphone</div>
-                      </div>
-                      <div className="text-right shrink-0">
-                        <div className={`text-[11px] font-bold font-mono ${tx.color === 'emerald' ? 'text-emerald-300' : 'text-amber-300'}`}>{tx.amount}</div>
-                        <div className={`text-[8px] ${tx.color === 'emerald' ? 'text-emerald-400/70' : 'text-amber-400/70'}`}>{tx.status}</div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
-      </div>
-
-      {/* Local styles */}
-      <style>{`
-        @keyframes syncita-spark-draw {
-          0%   { stroke-dasharray: 600; stroke-dashoffset: 600; }
-          60%  { stroke-dashoffset: 0; }
-          100% { stroke-dashoffset: 0; }
-        }
-        .syncita-spark-line {
-          stroke-dasharray: 600;
-          animation: syncita-spark-draw 4s ease-out infinite;
-          filter: drop-shadow(0 0 4px rgba(34,211,238,0.6));
-        }
-        .syncita-spark-dot { filter: drop-shadow(0 0 6px rgba(103,232,249,0.9)); }
-
-        @keyframes syncita-shimmer-move {
-          0%   { background-position: -200% 0; }
-          100% { background-position: 200% 0; }
-        }
-        .syncita-shimmer {
-          background: linear-gradient(90deg, #ffffff 0%, #67e8f9 45%, #ffffff 55%, #ffffff 100%);
-          background-size: 200% 100%;
-          -webkit-background-clip: text;
-                  background-clip: text;
-          -webkit-text-fill-color: transparent;
-          animation: syncita-shimmer-move 5s linear infinite;
-        }
-
-        @keyframes syncita-bounce {
-          0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
-          30%            { transform: translateY(-3px); opacity: 1; }
-        }
-        .syncita-dot { animation: syncita-bounce 1.2s ease-in-out infinite; }
-        .syncita-dot-1 { animation-delay: 0s; }
-        .syncita-dot-2 { animation-delay: 0.15s; }
-        .syncita-dot-3 { animation-delay: 0.3s; }
-
-        @keyframes syncita-typing-show-dots {
-          0%, 20%   { opacity: 1; height: auto; }
-          25%, 90%  { opacity: 0; height: 0; }
-          95%, 100% { opacity: 1; height: auto; }
-        }
-        @keyframes syncita-typing-show-msg {
-          0%, 20%   { opacity: 0; transform: translateY(4px); }
-          30%, 90%  { opacity: 1; transform: translateY(0); }
-          100%      { opacity: 0; transform: translateY(4px); }
-        }
-        .syncita-typing-cycle .syncita-typing-dots {
-          animation: syncita-typing-show-dots 6s ease-in-out infinite;
-          overflow: hidden;
-        }
-        .syncita-typing-cycle .syncita-typing-msg {
-          animation: syncita-typing-show-msg 6s ease-in-out infinite;
-        }
-
-        @keyframes syncita-cell-pulse {
-          0%, 100% { transform: translateX(-50%) scale(1); opacity: 0.7; }
-          50%      { transform: translateX(-50%) scale(2); opacity: 1; box-shadow: 0 0 6px rgba(52,211,153,0.8); }
-        }
-        .syncita-cell-pulse { animation: syncita-cell-pulse 2.5s ease-in-out infinite; }
-
-        @media (prefers-reduced-motion: reduce) {
-          .syncita-spark-line, .syncita-shimmer, .syncita-dot,
-          .syncita-typing-cycle .syncita-typing-dots,
-          .syncita-typing-cycle .syncita-typing-msg,
-          .syncita-cell-pulse { animation: none !important; }
-          .syncita-typing-cycle .syncita-typing-msg { opacity: 1; transform: none; }
-          .syncita-typing-cycle .syncita-typing-dots { display: none; }
-        }
-      `}</style>
-    </div>
-  );
-};
-
 // ─── Shared bits ──────────────────────────────────────────────────────────────
 
 const FeatureList: React.FC<{ features: Project['features'] }> = ({ features }) => (
@@ -624,6 +208,55 @@ const FeatureList: React.FC<{ features: Project['features'] }> = ({ features }) 
     ))}
   </motion.dl>
 );
+
+/** Changelog-style list of recently shipped capabilities, with a rail that draws down as it enters. */
+const WhatsNew: React.FC<{ items: ProjectHighlight[] }> = ({ items }) => {
+  const { t } = usePreferences();
+  const reduce = useReducedMotion();
+  return (
+    <section aria-labelledby="whats-new" className="rounded-xl border border-line bg-card p-5 shadow-card sm:p-6">
+      <h4 id="whats-new" className="flex items-center gap-2 text-sm font-semibold text-fg">
+        <span className="relative flex h-2 w-2">
+          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-50" />
+          <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
+        </span>
+        {t('projects.whatsNew')}
+      </h4>
+      <div className="relative mt-5">
+        <motion.span
+          aria-hidden
+          className="absolute top-1 bottom-1 left-[15px] w-px origin-top bg-line-strong"
+          initial={reduce ? false : { scaleY: 0 }}
+          whileInView={{ scaleY: 1 }}
+          viewport={{ once: true, margin: '0px 0px -60px 0px' }}
+          transition={{ duration: 1.1, ease: EASE }}
+        />
+        <motion.ol
+          className="space-y-5"
+          variants={staggerParent}
+          initial="hidden"
+          whileInView="show"
+          viewport={{ once: true, margin: '0px 0px -60px 0px' }}
+        >
+          {items.map((h) => (
+            <motion.li key={h.title} variants={staggerChild} className="relative flex gap-4">
+              <span className="relative z-[1] inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line bg-card text-accent">
+                <i className={`${h.icon} text-xs`} aria-hidden />
+              </span>
+              <div className="min-w-0 pt-0.5">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+                  <p className="text-sm font-medium text-fg">{h.title}</p>
+                  {h.when && <span className="font-mono text-[11px] text-fg-subtle tabular-nums">{h.when}</span>}
+                </div>
+                <p className="mt-1 text-[13px] leading-5 text-fg-muted">{h.description}</p>
+              </div>
+            </motion.li>
+          ))}
+        </motion.ol>
+      </div>
+    </section>
+  );
+};
 
 const linkIcon = (type: string) =>
   type === 'github' ? 'fab fa-github' : type === 'demo' ? 'fas fa-arrow-up-right-from-square' : 'fas fa-book-open';
@@ -732,15 +365,7 @@ const FlagshipCard: React.FC<{ project: Project }> = ({ project }) => {
                   />
                 </a>
               )}
-              <motion.div
-                initial={{ opacity: 0, y: 24, rotateX: 8 }}
-                whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
-                viewport={{ once: true, margin: '0px 0px -80px 0px' }}
-                transition={{ duration: 0.9, ease: EASE }}
-                style={{ transformPerspective: 1200 }}
-              >
-                <SyncitaTabsMockup />
-              </motion.div>
+              {project.highlights && project.highlights.length > 0 && <WhatsNew items={project.highlights} />}
               <FeatureList features={project.features} />
             </div>
           </div>
@@ -756,6 +381,7 @@ const ProjectCard: React.FC<{ project: Project }> = ({ project }) => {
   const { t } = usePreferences();
   const [activeScreenshot, setActiveScreenshot] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
+  const reduce = useReducedMotion();
 
   const screenshots = project.screenshots ?? (project.image ? [project.image] : []);
   const labels = project.screenshotLabels;
@@ -766,6 +392,12 @@ const ProjectCard: React.FC<{ project: Project }> = ({ project }) => {
         <article className="flex h-full flex-col">
           {screenshots.length > 0 && (
             <div className="border-b border-line bg-card-muted p-4 sm:p-6">
+              <motion.div
+                initial={reduce ? false : { clipPath: 'inset(14% 10% 14% 10% round 14px)', scale: 0.96 }}
+                whileInView={{ clipPath: 'inset(0% 0% 0% 0% round 8px)', scale: 1 }}
+                viewport={{ once: true, margin: '0px 0px -15% 0px' }}
+                transition={{ duration: 1.1, ease: EASE }}
+              >
               <button
                 type="button"
                 onClick={() => setLightboxOpen(true)}
@@ -790,6 +422,7 @@ const ProjectCard: React.FC<{ project: Project }> = ({ project }) => {
                   {t('projects.fullscreen')}
                 </span>
               </button>
+              </motion.div>
 
               {screenshots.length > 1 && (
                 <div className="mt-4 flex items-center justify-between gap-4">

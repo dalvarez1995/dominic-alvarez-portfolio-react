@@ -4,6 +4,34 @@ import { detectProvider } from '../config/verification.config';
 // Raw certification data with type safety - Only essential properties
 export const rawCertifications: Certification[] = [
   {
+    courseId: "496sSrVEEfC9DA7IUsuzoQ",
+    name: "Model Context Protocol: Advanced Topics",
+    partners: [
+      {
+        name: "Anthropic",
+        logo: "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-university-assets.s3.amazonaws.com/60/4f92cd49424fe88ed47e0aefd37598/Anthropic-2-.png"
+      }
+    ],
+    provider: "coursera",
+    completionDate: new Date("2026-12-07").getTime(), // December 2026
+    verifyCode: "HFOOB876TEFC",
+    distinctionLevel: "NORMAL"
+  },
+  {
+    courseId: "oVVUH475EfCX0Qr_xQICLQ",
+    name: "Claude Code in Action",
+    partners: [
+      {
+        name: "Anthropic",
+        logo: "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-university-assets.s3.amazonaws.com/60/4f92cd49424fe88ed47e0aefd37598/Anthropic-2-.png"
+      }
+    ],
+    provider: "coursera",
+    completionDate: new Date("2026-11-20").getTime(), // November 2026
+    verifyCode: "5EI77F4GRWL5",
+    distinctionLevel: "NORMAL"
+  },
+  {
     courseId: "lbJ3VGYsEe-WbhKfqhh3sw",
     name: "Data Structures and Algorithms",
     partners: [

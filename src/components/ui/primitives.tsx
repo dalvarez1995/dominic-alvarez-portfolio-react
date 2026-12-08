@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { animate, motion, useInView, useReducedMotion, type Variants } from 'framer-motion';
+import { BrandFor } from './BrandIcon';
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 
@@ -21,10 +22,84 @@ export const Section: React.FC<
   </section>
 );
 
-/** Small mono label used above headings. */
-export const Eyebrow: React.FC<React.PropsWithChildren<{ className?: string }>> = ({ children, className = '' }) => (
-  <p className={`font-mono text-xs font-medium tracking-[0.14em] text-accent uppercase ${className}`}>{children}</p>
-);
+const maskWord: Variants = {
+  hidden: { y: '108%' },
+  show: { y: '0%', transition: { duration: 0.9, ease: EASE_OUT } },
+};
+
+/**
+ * Editorial reveal: every word rises out of its own mask, like type set line by line.
+ * Words stay fully opaque (no blur/fade), so the text is legible on any frame.
+ */
+export const MaskText: React.FC<{
+  text: string;
+  className?: string;
+  delay?: number;
+  stagger?: number;
+  as?: 'span' | 'h2' | 'h1' | 'p';
+  onView?: boolean;
+  wordClassName?: string;
+  /** Sweeps an accent marker stroke under the final word; the value is its delay in seconds. */
+  markLastWord?: number;
+}> = ({ text, className = '', delay = 0, stagger = 0.035, as = 'span', onView = true, wordClassName = '', markLastWord }) => {
+  const reduce = useReducedMotion();
+  const Comp = motion[as];
+  const words = text.split(' ');
+  const trigger = onView
+    ? { whileInView: 'show', viewport: { once: true, margin: '0px 0px -12% 0px' } }
+    : { animate: 'show' };
+  return (
+    <Comp
+      className={className}
+      initial={reduce ? false : 'hidden'}
+      {...trigger}
+      transition={{ staggerChildren: stagger, delayChildren: delay }}
+      aria-label={text}
+    >
+      {words.map((w, i) => (
+        <React.Fragment key={`${w}-${i}`}>
+          <span className="relative isolate -mb-[0.12em] inline-block overflow-hidden pb-[0.12em] align-top" aria-hidden>
+            {markLastWord !== undefined && i === words.length - 1 && (
+              <motion.span
+                className="absolute inset-x-0 bottom-[0.16em] -z-[1] h-[0.3em] rounded-[0.06em] bg-accent/25 dark:bg-accent/20"
+                initial={reduce ? false : { clipPath: 'inset(0 100% 0 0)' }}
+                animate={{ clipPath: 'inset(0 0% 0 0)' }}
+                transition={{ duration: 0.8, ease: [0.77, 0, 0.175, 1], delay: markLastWord }}
+              />
+            )}
+            <motion.span variants={maskWord} className={`inline-block ${wordClassName}`}>
+              {w}
+            </motion.span>
+          </span>
+          {i < words.length - 1 && ' '}
+        </React.Fragment>
+      ))}
+    </Comp>
+  );
+};
+
+/** A hairline that draws itself from the left when it scrolls in: the page's structural rule. */
+export const Rule: React.FC<{ className?: string }> = ({ className = '' }) => {
+  const reduce = useReducedMotion();
+  return (
+    <div aria-hidden className={`relative h-px w-full ${className}`}>
+      <motion.div
+        className="absolute inset-0 origin-left bg-line-strong"
+        initial={reduce ? false : { scaleX: 0 }}
+        whileInView={{ scaleX: 1 }}
+        viewport={{ once: true, margin: '0px 0px -10% 0px' }}
+        transition={{ duration: 1.2, ease: EASE_OUT }}
+      />
+      <motion.span
+        className="absolute top-1/2 left-0 h-[5px] w-[5px] -translate-y-1/2 bg-accent"
+        initial={reduce ? false : { opacity: 0, scale: 0.6 }}
+        whileInView={{ opacity: 1, scale: 1 }}
+        viewport={{ once: true, margin: '0px 0px -10% 0px' }}
+        transition={{ duration: 0.4, ease: EASE_OUT, delay: 0.1 }}
+      />
+    </div>
+  );
+};
 
 const wordVariants: Variants = {
   hidden: { opacity: 0, y: '0.5em', filter: 'blur(6px)' },
@@ -73,8 +148,8 @@ export const Reveal: React.FC<
   return (
     <Comp
       className={className}
-      initial={reduce ? false : { opacity: 0, y: 16, filter: 'blur(4px)' }}
-      whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+      initial={reduce ? false : { opacity: 0, y: 14 }}
+      whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '0px 0px -64px 0px' }}
       transition={{ duration: 0.6, ease: EASE_OUT, delay }}
     >
@@ -83,39 +158,43 @@ export const Reveal: React.FC<
   );
 };
 
+/**
+ * Section opener: a drawn rule, then an editorial-scale heading set word by word,
+ * with the supporting line pinned to the right column on wide screens.
+ */
 export const SectionHeader: React.FC<{
-  index: string;
-  eyebrow: string;
   title: string;
   description?: string;
   action?: React.ReactNode;
-}> = ({ index, eyebrow, title, description, action }) => (
-  <div className="mb-12 flex flex-col gap-6 md:mb-16 md:flex-row md:items-end md:justify-between">
-    <div className="max-w-2xl">
-      <Reveal>
-        <Eyebrow>
-          <span className="text-fg-subtle">{index}</span>
-          <span className="mx-2 text-fg-subtle" aria-hidden>
-            /
-          </span>
-          {eyebrow}
-        </Eyebrow>
-      </Reveal>
-      <SplitText
+  size?: 'lg' | 'xl';
+}> = ({ title, description, action, size = 'lg' }) => (
+  <header className="mb-14 md:mb-20">
+    <Rule />
+    <div className="mt-8 grid grid-cols-1 gap-6 md:mt-10 lg:grid-cols-12 lg:items-end lg:gap-10">
+      <MaskText
         key={title}
         as="h2"
         text={title}
-        delay={0.05}
-        className="mt-4 text-[1.875rem] leading-[1.15] font-semibold tracking-[-0.025em] text-fg md:text-[2.5rem]"
+        className={`font-semibold text-fg lg:col-span-8 ${
+          size === 'xl'
+            ? 'text-[clamp(2.6rem,7vw,5.75rem)] leading-[0.98] tracking-[-0.04em]'
+            : 'text-[clamp(2.1rem,4.4vw,3.75rem)] leading-[1.04] tracking-[-0.035em]'
+        }`}
       />
-      {description && (
-        <Reveal delay={0.15}>
-          <p className="mt-4 text-base leading-7 text-fg-muted md:text-lg md:leading-8">{description}</p>
-        </Reveal>
+      {(description || action) && (
+        <div className="lg:col-span-4 lg:pb-2">
+          {description && (
+            <Reveal delay={0.25}>
+              <p key={description} className="max-w-md text-base leading-7 text-fg-muted md:text-[17px] md:leading-7">
+                {description}
+              </p>
+            </Reveal>
+          )}
+          {action}
+        </div>
       )}
     </div>
-    {action}
-  </div>
+  </header>
 );
 
 /** Card with a mouse-following spotlight and glowing border on hover. */
@@ -176,16 +255,17 @@ export const AnimatedNumber: React.FC<{ value: string; className?: string }> = (
   );
 };
 
-/** Tech / skill tag. */
+/** Tech / skill tag; shows the brand mark automatically when the label names a known technology. */
 export const Tag: React.FC<React.PropsWithChildren<{ className?: string }>> = ({ children, className = '' }) => (
   <span
-    className={`inline-flex h-7 items-center rounded-md border border-line bg-card px-2.5 text-xs font-medium text-fg-muted transition-colors duration-200 hover:border-line-strong hover:text-fg ${className}`}
+    className={`inline-flex h-7 items-center gap-1.5 rounded-md border border-line bg-card px-2.5 text-xs font-medium text-fg-muted transition-colors duration-200 hover:border-line-strong hover:text-fg ${className}`}
   >
+    {typeof children === 'string' && <BrandFor label={children} size={12} className="opacity-80" />}
     {children}
   </span>
 );
 
-/** The DA monogram, same geometry as the favicon. */
+/** The "da." monogram (lowercase d + a sharing a stem, cyan cursor square); same geometry as the favicon. */
 export const Monogram: React.FC<{ size?: number; className?: string; title?: string }> = ({
   size = 32,
   className = '',
@@ -202,8 +282,13 @@ export const Monogram: React.FC<{ size?: number; className?: string; title?: str
   >
     <rect width="64" height="64" rx="14" fill="#0B1220" />
     <rect x="0.5" y="0.5" width="63" height="63" rx="13.5" fill="none" stroke="#fff" strokeOpacity="0.1" />
-    <path fill="#fff" fillRule="evenodd" d="M7.5 17H17a15 15 0 0 1 0 30H7.5Zm7 7v16H17a8 8 0 0 0 0-16Z" />
-    <path fill="#fff" d="M41 17h8l7.5 30H50L45 27l-5 20h-6.5Z" />
-    <path fill="#22D3EE" d="M42.5 36.5h5l1.3 5.5h-7.6Z" />
+    <path
+      fill="none"
+      stroke="#fff"
+      strokeWidth="5"
+      strokeLinecap="round"
+      d="M28 15.5V46M28 38a8 8 0 1 1-16 0a8 8 0 1 1 16 0M48 30.5V46M48 38a8 8 0 1 1-16 0a8 8 0 1 1 16 0"
+    />
+    <path fill="#22D3EE" d="M52.5 41h5.5v5.5h-5.5Z" />
   </svg>
 );

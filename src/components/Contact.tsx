@@ -28,7 +28,7 @@ export default function Contact() {
 
   return (
     <Section id="contact" tone="subtle" className="overflow-hidden">
-      <SectionHeader index="04" eyebrow={t('contact.eyebrow')} title={t('contact.title')} description={t('contact.desc')} />
+      <SectionHeader size="xl" title={t('contact.title')} description={t('contact.desc')} />
 
       <Reveal>
         <SpotlightCard className="grain overflow-hidden" innerClassName="grid grid-cols-1 lg:grid-cols-12">
