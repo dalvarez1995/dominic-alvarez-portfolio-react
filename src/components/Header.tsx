@@ -41,6 +41,16 @@ const Header: React.FC<HeaderProps> = ({ name, navigation, className = '' }) => 
     return () => observer.disconnect();
   }, [navigation]);
 
+  // Close the mobile menu when the viewport reaches the desktop (md) breakpoint
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 768px)');
+    const onChange = (e: MediaQueryListEvent) => {
+      if (e.matches) setIsMenuOpen(false);
+    };
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
   // Lock scroll while the mobile menu is open
   useEffect(() => {
     document.body.style.overflow = isMenuOpen ? 'hidden' : '';
