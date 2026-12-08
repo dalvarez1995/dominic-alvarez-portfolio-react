@@ -1,6 +1,8 @@
 import { useState, useEffect, useMemo } from 'react';
 import type { PortfolioConfig } from '../types/portfolio.types';
 import { defaultPortfolioConfig } from '../config/portfolio.config';
+import { usePreferences } from '../context/preferences';
+import { localizeConfig } from '../i18n/localize';
 
 // Hook for managing portfolio configuration
 export const usePortfolioConfig = (customConfig?: Partial<PortfolioConfig>) => {
@@ -85,8 +87,11 @@ export const usePortfolioConfig = (customConfig?: Partial<PortfolioConfig>) => {
     setConfig(prev => mergeDeep(prev, updates));
   };
 
+  const { locale } = usePreferences();
+  const localized = useMemo(() => localizeConfig(config, locale), [config, locale]);
+
   return {
-    config,
+    config: localized,
     isLoading,
     error,
     updateConfig,

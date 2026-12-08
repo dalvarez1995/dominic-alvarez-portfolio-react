@@ -16,7 +16,7 @@ export const rawSpecializations: Specialization[] = [
     name: "Microsoft Back-End Developer",
     partnerNames: ["Microsoft"],
     provider: "coursera-specialization",
-    completionDate: new Date("2025-05-15").getTime(), // May 2025
+    completionDate: new Date("2025-05-08").getTime(), // May 2025
     verifyCode: "Q3M1MX5F7K08"
   },
   {
@@ -24,7 +24,7 @@ export const rawSpecializations: Specialization[] = [
     name: "Microsoft Full-Stack Developer",
     partnerNames: ["Microsoft"],
     provider: "coursera-specialization",
-    completionDate: new Date("2025-05-08").getTime(), // May 2025
+    completionDate: new Date("2025-05-07").getTime(), // May 2025
     verifyCode: "YG3NUB7FQWMK"
   },
 ];

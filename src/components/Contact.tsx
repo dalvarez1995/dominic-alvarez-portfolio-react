@@ -1,105 +1,159 @@
+import { useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { usePortfolioConfig } from '../hooks/usePortfolioConfig';
-import type { SocialLink } from '../types/ui.types';
+import { usePreferences } from '../context/preferences';
+import { Reveal, Section, SectionHeader, SpotlightCard } from './ui/primitives';
+import { buttonClass, staggerChild, staggerParent } from './ui/helpers';
+
+const EASE = [0.23, 1, 0.32, 1] as const;
 
 export default function Contact() {
   const { config } = usePortfolioConfig();
+  const { t } = usePreferences();
   const { contact } = config;
+  const [copied, setCopied] = useState(false);
+
+  const linkedin = contact.social.find((s) => s.name === 'LinkedIn');
+  const channels = contact.social.filter((s) => s.name !== 'Email');
+
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(contact.email);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      window.location.href = `mailto:${contact.email}`;
+    }
+  };
 
   return (
-    <section id="contact" className="py-24 bg-linear-to-b from-white to-gray-50 relative overflow-hidden">
-      {/* Background Decoration */}
-      <div className="absolute inset-0">
-        <div className="absolute top-1/4 left-1/4 w-72 h-72 bg-primary-100 rounded-full blur-3xl opacity-60 animate-float animate-fade-in stagger-1"></div>
-        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-accent-100 rounded-full blur-3xl opacity-40 animate-float animate-fade-in stagger-2"></div>
-        <div className="absolute top-3/4 left-3/4 w-48 h-48 bg-blue-100 rounded-full blur-2xl opacity-30 animate-float animate-fade-in stagger-3"></div>
-      </div>
-      
-      <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-8">
-        <div className="text-center mb-24 animate-fade-in-up stagger-2">
-          <h2 className="font-display text-4xl md:text-5xl font-bold text-gray-900 mb-6 animate-fade-in-down stagger-3 hover:animate-glow transition-all duration-500">
-            Get In Touch
-            <span className="block w-24 h-1 bg-linear-to-r from-primary-600 to-accent-600 mx-auto mt-4 rounded-full animate-slide-in-left stagger-4 hover:w-32 transition-all duration-300"></span>
-          </h2>
-          <p className="text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed animate-fade-in-up stagger-5 hover:text-gray-800 transition-all duration-300 mb-6">
-            Ready to bring your ideas to life? Let's discuss your next project and create something amazing together.
-          </p>
-        </div>
-        
-        <div className="grid md:grid-cols-3 gap-8 max-w-4xl mx-auto animate-fade-in-up stagger-6">
-          {/* Email Card */}
-          <div className="group bg-white rounded-3xl p-8 shadow-lg border border-gray-100 hover:shadow-2xl transition-all duration-500 text-center relative overflow-hidden animate-bounce-in stagger-7 cursor-pointer">
-            <div className="absolute inset-0 bg-linear-to-br from-primary-500/5 to-accent-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-            <div className="relative z-10">
-              <div className="w-20 h-20 bg-linear-to-r from-primary-500 to-primary-600 rounded-2xl flex items-center justify-center mx-auto mb-6 transition-all duration-500 shadow-lg group-hover:animate-pulse">
-                <i className="far fa-envelope text-white text-2xl group-hover:animate-bounce"></i>
-              </div>
-              <h3 className="font-display text-2xl font-bold text-gray-900 mb-4 group-hover:text-primary-600 transition-colors duration-300 group-hover:animate-glow">Email</h3>
-              <a href={`mailto:${contact.email}`} className="text-primary-600 hover:text-primary-700 font-medium text-lg transition-all duration-300 hover:underline hover:animate-pulse">
-                {contact.email}
+    <Section id="contact" tone="subtle" className="overflow-hidden">
+      <SectionHeader size="xl" title={t('contact.title')} description={t('contact.desc')} />
+
+      <Reveal>
+        <SpotlightCard className="grain overflow-hidden" innerClassName="grid grid-cols-1 lg:grid-cols-12">
+          {/* Decorative beams */}
+          <svg
+            aria-hidden
+            className="pointer-events-none absolute inset-0 h-full w-full text-fg"
+            viewBox="0 0 800 400"
+            preserveAspectRatio="xMidYMid slice"
+          >
+            <defs>
+              <radialGradient id="contact-glow" cx="15%" cy="0%" r="70%">
+                <stop offset="0%" stopColor="var(--accent)" stopOpacity="0.16" />
+                <stop offset="100%" stopColor="var(--accent)" stopOpacity="0" />
+              </radialGradient>
+              <linearGradient id="beam" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stopColor="var(--accent)" stopOpacity="0" />
+                <stop offset="50%" stopColor="var(--accent)" stopOpacity="0.9" />
+                <stop offset="100%" stopColor="var(--accent)" stopOpacity="0" />
+              </linearGradient>
+            </defs>
+            <rect width="800" height="400" fill="url(#contact-glow)" />
+            {[0, 1, 2, 3].map((i) => (
+              <path
+                key={i}
+                d={`M-50 ${330 - i * 26} C 200 ${300 - i * 40}, 420 ${360 - i * 10}, 850 ${250 - i * 30}`}
+                fill="none"
+                stroke="currentColor"
+                strokeOpacity="0.07"
+              />
+            ))}
+            <path
+              d="M-50 330 C 200 300, 420 360, 850 250"
+              fill="none"
+              stroke="url(#beam)"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeDasharray="120 1200"
+            >
+              <animate attributeName="stroke-dashoffset" from="120" to="-1200" dur="6s" repeatCount="indefinite" />
+            </path>
+            <path
+              d="M-50 278 C 200 220, 420 340, 850 190"
+              fill="none"
+              stroke="url(#beam)"
+              strokeWidth="1"
+              strokeLinecap="round"
+              strokeDasharray="80 1200"
+            >
+              <animate attributeName="stroke-dashoffset" from="80" to="-1200" dur="8s" begin="-3s" repeatCount="indefinite" />
+            </path>
+          </svg>
+
+          <div className="relative min-w-0 p-6 sm:p-10 lg:col-span-7 lg:p-12">
+            <p className="max-w-md text-sm leading-6 text-fg-muted">{t('contact.lead')}</p>
+
+            <a
+              href={`mailto:${contact.email}`}
+              className="group mt-5 inline-block text-[1.375rem] leading-tight font-semibold tracking-[-0.03em] [overflow-wrap:anywhere] text-fg min-[400px]:text-2xl sm:text-4xl lg:text-[2.75rem]"
+            >
+              {contact.email}
+              <span className="mt-2 block h-px origin-left scale-x-[0.15] bg-accent transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-x-100" />
+            </a>
+
+            <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+              <a href={`mailto:${contact.email}`} className={buttonClass('primary', 'lg')}>
+                <i className="far fa-envelope text-sm" aria-hidden />
+                {t('contact.send')}
               </a>
-            </div>
-          </div>
-          
-          {/* LinkedIn Card */}
-          <div className="group bg-white rounded-3xl p-8 shadow-lg border border-gray-100 hover:shadow-2xl transition-all duration-500 text-center relative overflow-hidden animate-bounce-in stagger-8 cursor-pointer">
-            <div className="absolute inset-0 bg-linear-to-br from-blue-500/5 to-blue-600/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-            <div className="relative z-10">
-              <div className="w-20 h-20 bg-linear-to-r from-blue-500 to-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-6 transition-all duration-500 shadow-lg group-hover:animate-pulse">
-                <i className="fab fa-linkedin-in text-white text-2xl group-hover:animate-bounce"></i>
-              </div>
-              <h3 className="font-display text-2xl font-bold text-gray-900 mb-4 group-hover:text-blue-600 transition-colors duration-300 group-hover:animate-glow">LinkedIn</h3>
-              {contact.social.find((s: SocialLink) => s.name === 'LinkedIn') && (
-                <a href={contact.social.find((s: SocialLink) => s.name === 'LinkedIn')?.url} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:text-blue-700 font-medium text-lg transition-all duration-300 hover:underline hover:animate-pulse">
-                  Connect with me
+              <button type="button" onClick={copyEmail} className={`${buttonClass('secondary', 'lg')} min-w-[11rem]`} aria-live="polite">
+                <span className="relative inline-flex h-4 w-4 items-center justify-center">
+                  <AnimatePresence mode="popLayout" initial={false}>
+                    <motion.i
+                      key={copied ? 'check' : 'copy'}
+                      className={`fas ${copied ? 'fa-check text-emerald-500' : 'fa-copy'} text-sm`}
+                      initial={{ opacity: 0, scale: 0.5, filter: 'blur(4px)' }}
+                      animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
+                      exit={{ opacity: 0, scale: 0.5, filter: 'blur(4px)' }}
+                      transition={{ duration: 0.25, ease: EASE }}
+                      aria-hidden
+                    />
+                  </AnimatePresence>
+                </span>
+                {copied ? t('contact.copied') : t('contact.copy')}
+              </button>
+              {linkedin && (
+                <a href={linkedin.url} target="_blank" rel="noopener noreferrer" className={buttonClass('ghost', 'lg')}>
+                  <i className="fab fa-linkedin-in text-sm" aria-hidden />
+                  {t('contact.linkedin')}
                 </a>
               )}
             </div>
           </div>
-          
-          {/* GitHub Card */}
-          <div className="group bg-white rounded-3xl p-8 shadow-lg border border-gray-100 hover:shadow-2xl transition-all duration-500 text-center relative overflow-hidden animate-bounce-in stagger-9 cursor-pointer">
-            <div className="absolute inset-0 bg-linear-to-br from-gray-500/5 to-gray-700/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-            <div className="relative z-10">
-              <div className="w-20 h-20 bg-linear-to-r from-gray-700 to-gray-800 rounded-2xl flex items-center justify-center mx-auto mb-6 transition-all duration-500 shadow-lg group-hover:animate-pulse">
-                <i className="fab fa-github text-white text-2xl group-hover:animate-bounce"></i>
-              </div>
-              <h3 className="font-display text-2xl font-bold text-gray-900 mb-4 group-hover:text-gray-700 transition-colors duration-300 group-hover:animate-glow">GitHub</h3>
-              {contact.social.find((s: SocialLink) => s.name === 'GitHub') && (
-                <a href={contact.social.find((s: SocialLink) => s.name === 'GitHub')?.url} target="_blank" rel="noopener noreferrer" className="text-gray-700 hover:text-gray-800 font-medium text-lg transition-all duration-300 hover:underline hover:animate-pulse">
-                  View my code
-                </a>
-              )}
-            </div>
-          </div>
-        </div>
-        
-        {/* CTA Message */}
-        <div className="text-center mt-16 animate-fade-in-up stagger-10">
-          <div className="bg-linear-to-r from-primary-600 to-accent-600 rounded-3xl p-12 max-w-4xl mx-auto text-white relative overflow-hidden transition-all duration-500 group cursor-pointer">
-            <div className="absolute inset-0 bg-black/10 group-hover:bg-black/5 transition-all duration-300"></div>
-            <div className="relative z-10">
-              <h3 className="font-display text-3xl md:text-4xl font-bold mb-6 group-hover:animate-glow transition-all duration-500">
-                Let's Create Something Extraordinary
-              </h3>
-              <p className="text-xl text-white/90 mb-8 max-w-2xl mx-auto leading-relaxed group-hover:text-white transition-all duration-300">
-                Whether you need a full-stack web application, technical leadership, or digital transformation consulting, I'm here to help turn your vision into reality.
-              </p>
-              <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <a href={`mailto:${contact.email}`} className="group/btn inline-flex items-center justify-center px-8 py-4 bg-white text-primary-600 rounded-2xl font-bold text-lg shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-300 animate-bounce-in">
-                  <i className="far fa-envelope mr-2 group-hover/btn:rotate-12 group-hover/btn:animate-bounce transition-all duration-300"></i>
-                  Send Email
-                </a>
-                {contact.social.find((s: SocialLink) => s.name === 'LinkedIn') && (
-                  <a href={contact.social.find((s: SocialLink) => s.name === 'LinkedIn')?.url} target="_blank" rel="noopener noreferrer" className="group/btn inline-flex items-center justify-center px-8 py-4 border-2 border-white text-white rounded-2xl font-bold text-lg hover:bg-white hover:text-primary-600 transform hover:scale-105 transition-all duration-300 animate-bounce-in">
-                    <i className="fab fa-linkedin-in mr-2 group-hover/btn:scale-110 group-hover/btn:animate-pulse transition-all duration-300"></i>
-                    Connect on LinkedIn
+
+          <div className="relative min-w-0 border-t border-line p-6 sm:p-10 lg:col-span-5 lg:border-t-0 lg:border-l lg:p-12">
+            <motion.ul
+              className="divide-y divide-line"
+              variants={staggerParent}
+              initial="hidden"
+              whileInView="show"
+              viewport={{ once: true }}
+            >
+              {channels.map((s) => (
+                <motion.li key={s.name} variants={staggerChild}>
+                  <a
+                    href={s.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group flex h-16 items-center gap-4 text-fg-muted transition-colors duration-200 hover:text-fg"
+                  >
+                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-card transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:-rotate-6">
+                      <i className={`${s.icon} text-base`} aria-hidden />
+                    </span>
+                    <span className="flex-1 font-medium">{s.name}</span>
+                    <i
+                      className="fas fa-arrow-right text-xs text-fg-subtle transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-1 group-hover:text-fg"
+                      aria-hidden
+                    />
                   </a>
-                )}
-              </div>
-            </div>
+                </motion.li>
+              ))}
+            </motion.ul>
           </div>
-        </div>
-      </div>
-    </section>
+        </SpotlightCard>
+      </Reveal>
+    </Section>
   );
 }

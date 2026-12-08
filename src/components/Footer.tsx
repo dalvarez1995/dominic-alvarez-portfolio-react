@@ -1,78 +1,146 @@
+import { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { usePortfolioConfig } from '../hooks/usePortfolioConfig';
+import { usePreferences } from '../context/preferences';
+import { Container, Monogram, Rule } from './ui/primitives';
+import { LanguageSwitch, ThemeToggle } from './ui/Controls';
+
+const TIME_ZONE = 'America/Guayaquil';
+
+const formatTime = (locale: string) =>
+  new Intl.DateTimeFormat(locale === 'es' ? 'es-EC' : 'en-US', {
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone: TIME_ZONE,
+  }).format(new Date());
+
+/** Live local time in Guayaquil, refreshed every 30s. */
+function useLocalTime(locale: string) {
+  const [time, setTime] = useState(() => formatTime(locale));
+  useEffect(() => {
+    setTime(formatTime(locale));
+    const id = setInterval(() => setTime(formatTime(locale)), 30_000);
+    return () => clearInterval(id);
+  }, [locale]);
+  return time;
+}
 
 export default function Footer() {
   const { config } = usePortfolioConfig();
-  const { personal, contact } = config;
+  const { t, locale } = usePreferences();
+  const { personal, contact, navigation } = config;
   const currentYear = new Date().getFullYear();
+  const [showTop, setShowTop] = useState(false);
+  const time = useLocalTime(locale);
+  const location = config.about.location;
+  const shortName = personal.name.split(' ').slice(0, 2).join(' ');
 
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  useEffect(() => {
+    const onScroll = () => setShowTop(window.scrollY > 800);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  const go = (href: string) => document.querySelector(href)?.scrollIntoView({ behavior: 'smooth' });
+  const links = navigation.filter((item) => item.href !== '#home');
 
   return (
-    <footer className="bg-gray-900 text-white relative overflow-hidden">
-      {/* Background Effects */}
-      <div className="absolute inset-0">
-        <div className="absolute top-0 left-0 w-full h-1 bg-linear-to-r from-primary-500 via-accent-500 to-primary-500 animate-pulse"></div>
-        <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-primary-500/10 rounded-full blur-3xl animate-float animate-fade-in"></div>
-        <div className="absolute top-1/2 left-1/4 w-64 h-64 bg-accent-500/5 rounded-full blur-2xl animate-float animate-fade-in"></div>
-      </div>
-      
-      <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-8 py-16">
-        <div className="text-center">
-          {/* Logo/Name */}
-          <div className="mb-8 animate-fade-in-up stagger-1">
-            <h3 className="font-display text-3xl font-bold bg-linear-to-r from-primary-400 to-accent-400 bg-clip-text text-transparent mb-4 hover:animate-glow transition-all duration-500">
-              {personal.name}
-            </h3>
-            <p className="text-gray-400 text-lg max-w-2xl mx-auto hover:text-gray-300 transition-all duration-300">
-              {personal.shortDescription}
-            </p>
+    <footer className="relative bg-bg">
+      <Container>
+        <Rule />
+        <div className="grid grid-cols-1 gap-10 py-14 md:grid-cols-12 md:gap-8 md:py-16">
+          {/* Identity */}
+          <div className="md:col-span-5">
+            <div className="flex items-center gap-3">
+              <Monogram size={36} />
+              <div>
+                <p className="text-[15px] font-semibold tracking-tight text-fg">{shortName}</p>
+                <p className="text-sm text-fg-muted">{t('footer.role')}</p>
+              </div>
+            </div>
+            {location && (
+              <p className="mt-6 flex items-center gap-2 text-sm text-fg-muted">
+                <span className="relative flex h-1.5 w-1.5">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
+                  <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                </span>
+                <span>
+                  {location.city ?? location.country} · {t('footer.localTime')}{' '}
+                  <time className="font-medium text-fg tabular-nums">{time}</time>
+                </span>
+              </p>
+            )}
           </div>
-          
-          {/* Social Links */}
-          <div className="flex justify-center space-x-6 mb-8 animate-fade-in-up stagger-2">
-            {contact.social.map((social, index) => (
-              <a 
-                key={index}
-                href={social.url} 
-                target="_blank" 
-                rel="noopener noreferrer"
-                aria-label={social.name}
-                className={`group w-12 h-12 bg-gray-800 rounded-xl flex items-center justify-center hover:scale-110 hover:rotate-12 transition-all duration-300 animate-bounce-in stagger-${3 + index} hover:animate-pulse`}
-                style={{ 
-                  backgroundColor: 'rgb(31 41 55)', // gray-800
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.backgroundColor = social.color || 'rgb(31 41 55)';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.backgroundColor = 'rgb(31 41 55)';
-                }}
-              >
-                <i className={`${social.icon} text-xl group-hover:text-white group-hover:animate-bounce transition-all duration-300`}></i>
-              </a>
-            ))}
-          </div>
-          
-          {/* Copyright */}
-          <div className="border-t border-gray-800 pt-8 animate-fade-in-up stagger-8">
-            <p className="text-gray-400 text-sm hover:text-gray-300 transition-all duration-300">
-              &copy; {currentYear} DomalTech. All rights reserved.
-            </p>
+
+          {/* Navigation */}
+          <nav aria-label="Footer" className="md:col-span-3">
+            <ul className="grid grid-cols-2 gap-x-6 gap-y-3 text-sm md:grid-cols-1">
+              {links.map((item) => (
+                <li key={item.href}>
+                  <a
+                    href={item.href}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      go(item.href);
+                    }}
+                    className="text-fg-muted transition-colors duration-200 hover:text-fg"
+                  >
+                    {item.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          {/* Elsewhere + preferences */}
+          <div className="flex flex-col gap-5 md:col-span-4 md:items-end">
+            <div className="-ml-2.5 flex items-center md:-mr-2.5 md:ml-0">
+              {contact.social.map((s) => (
+                <a
+                  key={s.name}
+                  href={s.url}
+                  target={s.url.startsWith('mailto:') ? undefined : '_blank'}
+                  rel="noopener noreferrer"
+                  aria-label={s.name}
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-fg-muted transition-[color,background-color,transform] duration-200 hover:bg-card-muted hover:text-fg active:scale-[0.94]"
+                >
+                  <i className={`${s.icon} text-base`} aria-hidden />
+                </a>
+              ))}
+            </div>
+            <div className="flex items-center gap-2">
+              <LanguageSwitch id="lang-footer" />
+              <ThemeToggle />
+            </div>
           </div>
         </div>
-      </div>
 
-      {/* Back to Top Button - Fixed position */}
-      <button
-        onClick={scrollToTop}
-        className="fixed bottom-8 right-8 w-12 h-12 bg-linear-to-r from-primary-600 to-accent-600 text-white rounded-full shadow-lg hover:shadow-xl transform hover:scale-110 transition-all duration-300 z-40 group animate-bounce-in hover:animate-pulse"
-        title="Back to top"
-        aria-label="Back to top"
-      >
-        <i className="fas fa-arrow-up group-hover:animate-bounce transition-all duration-300"></i>
-      </button>
+        <div className="flex flex-col gap-2 border-t border-line py-6 text-xs text-fg-subtle sm:flex-row sm:items-center sm:justify-between">
+          <p>
+            &copy; {currentYear} DomalTech. {t('footer.rights')}
+          </p>
+          <p>{t('footer.built')}</p>
+        </div>
+      </Container>
+
+      <AnimatePresence>
+        {showTop && (
+          <motion.button
+            type="button"
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            initial={{ opacity: 0, y: 8, scale: 0.9 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 8, scale: 0.9 }}
+            transition={{ duration: 0.25, ease: [0.23, 1, 0.32, 1] }}
+            whileTap={{ scale: 0.92 }}
+            className="fixed right-5 bottom-5 z-40 inline-flex h-11 w-11 items-center justify-center rounded-full border border-line bg-card/90 text-fg-muted shadow-float backdrop-blur transition-colors hover:text-fg"
+            title={t('nav.backToTop')}
+            aria-label={t('nav.backToTop')}
+          >
+            <i className="fas fa-arrow-up text-sm" aria-hidden />
+          </motion.button>
+        )}
+      </AnimatePresence>
     </footer>
   );
 }

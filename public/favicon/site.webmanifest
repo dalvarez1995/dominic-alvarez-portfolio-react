@@ -1,31 +1,36 @@
 {
-  "name": "Portfolio - Dominic Alvarez",
-  "short_name": "Portfolio",
+  "name": "Dominic Alvarez — Software Technical Lead",
+  "short_name": "Dominic Alvarez",
   "description": "Software Technical Lead & Developer Portfolio",
   "icons": [
     {
       "src": "/favicon/web-app-manifest-192x192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "maskable any"
+      "purpose": "any maskable"
     },
     {
       "src": "/favicon/web-app-manifest-512x512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "maskable any"
+      "purpose": "any maskable"
     },
     {
-      "src": "/favicon/favicon-96x96.png",
-      "sizes": "96x96",
-      "type": "image/png"
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
     }
   ],
   "start_url": "/",
   "scope": "/",
-  "theme_color": "#3b82f6",
+  "theme_color": "#0b1220",
   "background_color": "#ffffff",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "categories": ["portfolio", "developer", "business"]
+  "categories": [
+    "portfolio",
+    "developer",
+    "business"
+  ]
 }

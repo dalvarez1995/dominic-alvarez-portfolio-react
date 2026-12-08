@@ -65,6 +65,12 @@ export const defaultPortfolioConfig: PortfolioConfig = {
         icon: "fas fa-server",
         color: "accent",
         skills: [".NET Core", "Node.js", "SQL Server", "Azure", "AWS"]
+      },
+      {
+        name: "AI Engineering",
+        icon: "fas fa-wand-magic-sparkles",
+        color: "primary",
+        skills: ["Claude Code", "MCP", "Vercel AI SDK", "LLM Agents"]
       }
     ],
     location: {
@@ -99,18 +105,24 @@ export const defaultPortfolioConfig: PortfolioConfig = {
         id: "syncita",
         title: "Syncita",
         category: "SaaS Platform · Founder",
-        description: "Founder & creator. Multi-tenant SaaS for appointment management and treatment-based businesses (clinics, salons, therapists). Production system serving real customers — full-stack TypeScript monorepo with NestJS API, React 19 frontend, PostgreSQL multi-tenant DB, Redis throttling, AI agent integration via Langfuse, and self-hosted infrastructure on Coolify.",
+        description: "Founder & sole architect of Syncita, the smart scheduling platform for service businesses in Ecuador — clinics, spas, salons, gyms and more. A production SaaS that automates bookings, payments and reminders end to end: a 24/7 WhatsApp AI agent books appointments, SRI-authorized e-invoices go out automatically, and Payphone handles online payments. Built as a TypeScript monorepo: NestJS 11 API, React 19 client, multi-tenant PostgreSQL with Prisma, Redis, and self-hosted infrastructure on Coolify.",
         logo: "/images/syncita/syncita-logo-dark.webp",
         flagship: true,
         responsibilities: [
           "Sole architect & founder — product, backend, frontend, and DevOps all in one",
-          "Cloud infrastructure on AWS (S3 for storage, SES for transactional email) + self-hosted via Coolify",
-          "Online payment processing with Payphone: subscriptions, billing cycles, trial periods, grace periods, and webhook integration",
-          "AI integration: WhatsApp assistant with LLM tool-calling agents, full observability via Langfuse tracing",
-          "NestJS event-driven architecture: Bull queues, background jobs, WebSocket gateways, cron tasks",
-          "Row-level multi-tenant isolation: 15+ business modules with per-tenant Prisma guards",
-          "WhatsApp Business API for automated reminders, confirmations, and AI-powered replies",
+          "WhatsApp AI agent on Meta's Cloud API: multi-provider LLM tool calling, human handoff, and full tracing with Langfuse",
+          "Ecuadorian SRI e-invoicing: XAdES-BES-signed invoices and credit notes per business and establishment",
+          "Payphone payments: subscriptions, trials and grace periods, payment links, and automated debt reminders",
+          "Row-level multi-tenant isolation across 15+ business modules, plus multi-branch support with per-branch hours and time zones",
+          "Real-time Socket.IO gateways, scheduled jobs and Redis; AWS S3/SES; self-hosted deploys on Coolify",
           "End-to-end typed error system with structured codes (backend → frontend registry)"
+        ],
+        highlights: [
+          { icon: "fab fa-whatsapp", title: "AI agent with human handoff", description: "Books 24/7 on WhatsApp and hands the chat to staff when needed, with an emergency stop.", when: "Dec 2026" },
+          { icon: "fas fa-link", title: "Payment links & debt reminders", description: "One Payphone link per outstanding balance, sent automatically.", when: "Dec 2026" },
+          { icon: "fas fa-stamp", title: "Loyalty in the wallet", description: "Stamp cards as Google & Apple Wallet passes, QR check-in and verified reviews.", when: "Nov 2026" },
+          { icon: "fas fa-cube", title: "3D clinical viewer", description: "STL, PLY, OBJ and GLB models, shared with labs through a PIN.", when: "Nov 2026" },
+          { icon: "fas fa-code-branch", title: "Multi-branch", description: "Per-branch hours, time zones, staff, public booking and SRI invoicing.", when: "Oct 2026" }
         ],
         technologies: [
           { name: "NestJS 11", color: "accent" },
@@ -127,8 +139,8 @@ export const defaultPortfolioConfig: PortfolioConfig = {
         ],
         features: [
           { icon: "fas fa-building", title: "Multi-tenant", description: "Workspace isolation", color: "accent" },
-          { icon: "fas fa-bolt", title: "Real-time", description: "Redis + queues", color: "accent" },
-          { icon: "fas fa-robot", title: "AI Agents", description: "Langfuse + LLM routing", color: "accent" },
+          { icon: "fas fa-bolt", title: "Real-time", description: "Socket.IO + Redis", color: "accent" },
+          { icon: "fas fa-robot", title: "AI Agents", description: "Multi-LLM + Langfuse", color: "accent" },
           { icon: "fas fa-shield-halved", title: "Production", description: "Self-hosted, observable", color: "accent" }
         ],
         type: "personal",

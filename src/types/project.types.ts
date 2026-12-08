@@ -10,11 +10,21 @@ export interface Project {
   screenshotLabels?: string[];
   flagship?: boolean;
   responsibilities?: string[];
+  /** Recently shipped capabilities, newest first (flagship card "What's new" panel). */
+  highlights?: ProjectHighlight[];
   technologies: Technology[];
   features: ProjectFeature[];
   company?: CompanyInfo;
   type: 'enterprise' | 'personal' | 'freelance';
   links?: ProjectLink[];
+}
+
+export interface ProjectHighlight {
+  icon: string;
+  title: string;
+  description: string;
+  /** Short date label, e.g. "Dec 2026". */
+  when?: string;
 }
 
 export interface Technology {
