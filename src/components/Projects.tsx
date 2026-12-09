@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
+import { useReducedMotion } from '../hooks/useReducedMotion';
 import type { Project, ProjectHighlight } from '../types/project.types';
 import { usePreferences } from '../context/preferences';
 import { Reveal, Section, SectionHeader, SpotlightCard, Tag } from './ui/primitives';
@@ -334,9 +335,9 @@ const FlagshipCard: React.FC<{ project: Project }> = ({ project }) => {
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-3">
                 {project.logo ? (
-                  <span className="inline-flex h-10 items-center rounded-lg bg-ink px-3 ring-1 ring-line">
-                    <img src={project.logo} alt={project.title} className="h-6 w-auto object-contain" />
-                  </span>
+                  <h3 className="inline-flex h-10 items-center rounded-lg bg-ink px-3 ring-1 ring-line">
+                    <img src={project.logo} alt={project.title} width={218} height={48} className="h-6 w-auto object-contain" />
+                  </h3>
                 ) : (
                   <h3 className="text-2xl font-semibold tracking-tight text-fg">{project.title}</h3>
                 )}
@@ -511,7 +512,7 @@ const ProjectCard: React.FC<{ project: Project }> = ({ project }) => {
                 {project.company ? (
                   <div className="flex items-center gap-3">
                     <span className="inline-flex h-9 shrink-0 items-center rounded-md bg-ink px-3 ring-1 ring-line">
-                      <img src={project.company.logo} alt={project.company.name} className="h-5 w-auto object-contain" />
+                      <img src={project.company.logo} alt={project.company.name} width={302} height={91} loading="lazy" className="h-5 w-auto object-contain" />
                     </span>
                     <span className="text-xs text-fg-muted">{project.company.description}</span>
                   </div>

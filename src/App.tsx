@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { usePortfolioConfig } from './hooks/usePortfolioConfig';
-import { generateSEOTitle } from './utils/titleUtils';
+import { usePreferences } from './context/preferences';
+import { PAGE_META, canonicalFor } from './seo/meta';
 import Header from './components/Header';
 import Hero from './components/Hero';
 import About from './components/About';
@@ -18,84 +19,22 @@ function App() {
   // Use the portfolio configuration hook
   // To customize, pass your custom config: usePortfolioConfig(customPortfolioConfig)
   const { config, isLoading, error } = usePortfolioConfig();
+  const { locale } = usePreferences();
 
-  // Set document title and meta tags
+  // Keep the head in step with the language (the prerendered HTML already carries the initial values).
   useEffect(() => {
-    // Generate SEO-optimized dynamic title
-    const seoOptimizedTitle = generateSEOTitle(config);
-    
-    // Set the document title
-    document.title = seoOptimizedTitle;
-    
-    // Set meta description
-    const metaDescription = document.querySelector('meta[name="description"]');
-    if (metaDescription) {
-      metaDescription.setAttribute('content', config.seo.description);
-    } else {
-      const meta = document.createElement('meta');
-      meta.name = 'description';
-      meta.content = config.seo.description;
-      document.head.appendChild(meta);
-    }
-
-    // Set meta keywords
-    const metaKeywords = document.querySelector('meta[name="keywords"]');
-    if (metaKeywords) {
-      metaKeywords.setAttribute('content', config.seo.keywords.join(', '));
-    } else {
-      const meta = document.createElement('meta');
-      meta.name = 'keywords';
-      meta.content = config.seo.keywords.join(', ');
-      document.head.appendChild(meta);
-    }
-
-    // Set Open Graph meta tags for better social media sharing
-    const setOrUpdateMeta = (property: string, content: string, isProperty = false) => {
-      const selector = isProperty ? `meta[property="${property}"]` : `meta[name="${property}"]`;
-      let meta = document.querySelector(selector);
-      if (meta) {
-        meta.setAttribute('content', content);
-      } else {
-        meta = document.createElement('meta');
-        if (isProperty) {
-          meta.setAttribute('property', property);
-        } else {
-          meta.setAttribute('name', property);
-        }
-        meta.setAttribute('content', content);
-        document.head.appendChild(meta);
-      }
-    };
-
-    // Open Graph meta tags
-    setOrUpdateMeta('og:title', seoOptimizedTitle, true);
-    setOrUpdateMeta('og:description', config.seo.description, true);
-    setOrUpdateMeta('og:type', 'website', true);
-    setOrUpdateMeta('og:url', window.location.href, true);
-    
-    // Set og:image if provided in config
-    if (config.seo.ogImage) {
-      const ogImageUrl = config.seo.ogImage.startsWith('http') 
-        ? config.seo.ogImage 
-        : `${window.location.origin}${config.seo.ogImage}`;
-      setOrUpdateMeta('og:image', ogImageUrl, true);
-      setOrUpdateMeta('og:image:alt', `${config.personal.name} - Portfolio`, true);
-    }
-
-    // Twitter Card meta tags
-    setOrUpdateMeta('twitter:card', 'summary_large_image');
-    setOrUpdateMeta('twitter:title', seoOptimizedTitle);
-    setOrUpdateMeta('twitter:description', config.seo.description);
-    if (config.seo.ogImage) {
-      const twitterImageUrl = config.seo.ogImage.startsWith('http') 
-        ? config.seo.ogImage 
-        : `${window.location.origin}${config.seo.ogImage}`;
-      setOrUpdateMeta('twitter:image', twitterImageUrl);
-    }
-
-    // Update the page title in index.html dynamically
-    // This ensures the title is always in sync with the configuration
-  }, [config.seo, config.personal]);
+    const m = PAGE_META[locale];
+    document.title = m.title;
+    const set = (sel: string, attr: string, value: string) => document.querySelector(sel)?.setAttribute(attr, value);
+    set('meta[name="description"]', 'content', m.description);
+    set('meta[property="og:title"]', 'content', m.title);
+    set('meta[property="og:description"]', 'content', m.description);
+    set('meta[property="og:url"]', 'content', canonicalFor(locale));
+    set('meta[property="og:locale"]', 'content', m.ogLocale);
+    set('meta[name="twitter:title"]', 'content', m.title);
+    set('meta[name="twitter:description"]', 'content', m.description);
+    set('link[rel="canonical"]', 'href', canonicalFor(locale));
+  }, [locale]);
 
   if (isLoading) {
     return (

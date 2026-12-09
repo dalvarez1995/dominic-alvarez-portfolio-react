@@ -1,7 +1,8 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import type { EducationStat, Certification, Specialization } from '../types/education.types';
-import { loadCertifications, loadSpecializations } from '../utils/educationData';
+import { certifications as CERTS } from '../data/certifications';
+import { specializations as SPECS } from '../data/specializations';
 import { getVerificationUrl, getSpecializationVerificationUrl, getProviderInfo } from '../config/verification.config';
 import { usePreferences } from '../context/preferences';
 import { AnimatedNumber, Reveal, Section, SectionHeader, SpotlightCard } from './ui/primitives';
@@ -57,28 +58,17 @@ const PartnerLogo: React.FC<{ name: string; logo?: string }> = ({ name, logo }) 
 
 const Education: React.FC<EducationProps> = ({ title, description, stats, certifications, specializations, className = '' }) => {
   const { t, locale } = usePreferences();
-  const [allCertifications, setAllCertifications] = useState<Certification[]>([]);
-  const [allSpecializations, setAllSpecializations] = useState<Specialization[]>([]);
+  // Local data, read synchronously so the prerendered HTML already lists every credential.
+  const allCertifications = useMemo<Certification[]>(() => [...CERTS].sort((a, b) => b.completionDate - a.completionDate), []);
+  const allSpecializations = useMemo<Specialization[]>(
+    () => (specializations ? [...SPECS].sort((a, b) => b.completionDate - a.completionDate) : []),
+    [specializations]
+  );
   const [searchTerm, setSearchTerm] = useState('');
   const [activeFilter, setActiveFilter] = useState('all');
   const [showAll, setShowAll] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    const loadData = async () => {
-      try {
-        setLoading(true);
-        setAllCertifications(await loadCertifications());
-        if (specializations) setAllSpecializations(await loadSpecializations());
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to load data');
-      } finally {
-        setLoading(false);
-      }
-    };
-    loadData();
-  }, [specializations]);
+  const loading = false;
+  const error: string | null = null;
 
   const formatDate = (ts: number) =>
     new Date(ts).toLocaleDateString(locale === 'es' ? 'es-EC' : 'en-US', { year: 'numeric', month: 'short' });
@@ -279,7 +269,7 @@ const Education: React.FC<EducationProps> = ({ title, description, stats, certif
                         transition={{ type: 'spring', stiffness: 450, damping: 35 }}
                       />
                     )}
-                    {f.label} <span className="text-xs tabular-nums opacity-60">{f.count}</span>
+                    {f.label} <span className="text-xs text-fg-muted tabular-nums">{f.count}</span>
                   </button>
                 );
               })}

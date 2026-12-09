@@ -110,7 +110,7 @@ const About: React.FC<AboutProps> = ({ description, stats, skills, location, lan
               <div className="flex items-center justify-between gap-4 border-b border-line py-6">
                 <span className="text-sm text-fg-muted">{t('about.basedIn')}</span>
                 <span className="flex items-center gap-2.5 text-sm font-medium text-fg">
-                  <ReactCountryFlag countryCode={location.countryCode} svg style={flagStyle} aria-label={location.country} />
+                  <ReactCountryFlag countryCode={location.countryCode} svg style={flagStyle} alt="" aria-hidden width={20} height={15} />
                   {location.city ? `${location.city}, ${location.country}` : location.country}
                 </span>
               </div>
@@ -125,7 +125,7 @@ const About: React.FC<AboutProps> = ({ description, stats, skills, location, lan
                       <div className="flex items-center justify-between gap-3 text-sm">
                         <span className="flex items-center gap-2.5 font-medium text-fg">
                           {lang.countryCode && (
-                            <ReactCountryFlag countryCode={lang.countryCode} svg style={flagStyle} aria-label={lang.name} />
+                            <ReactCountryFlag countryCode={lang.countryCode} svg style={flagStyle} alt="" aria-hidden width={20} height={15} />
                           )}
                           {lang.name}
                         </span>

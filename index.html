@@ -4,6 +4,7 @@
     <!--
       Hi, source reader. A few things are hidden on this page:
       try ↑ ↑ ↓ ↓ ← → ← → B A, or open the console and type da.help()
+      Agents: /llms.txt, /profile.md (EN), /es/profile.md (ES) and /resume.json describe this profile in plain text.
     -->
     <meta charset="UTF-8" />
     
@@ -13,7 +14,8 @@
     <link rel="icon" type="image/png" sizes="96x96" href="/favicon/favicon-96x96.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png" />
     <link rel="manifest" href="/favicon/site.webmanifest" />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#08080a" media="(prefers-color-scheme: dark)" />
     <meta name="msapplication-TileColor" content="#0b1220" />
 
     <!-- Apply the saved / system theme before first paint to avoid a flash -->
@@ -23,38 +25,19 @@
           var t = localStorage.getItem('da-theme');
           if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
           if (t === 'dark') document.documentElement.classList.add('dark');
+          document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.setAttribute('content', t === 'dark' ? '#08080a' : '#ffffff'); });
         } catch (e) {}
       })();
     </script>
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Dominic Alvarez — Software Technical Lead & Full-Stack Engineer</title>
+    <!--seo:start-->
+    <title>Dominic Alvarez — Software Technical Lead &amp; Founder</title>
+    <meta name="description" content="Software Technical Lead in payments at Banco Bolivariano and founder of Syncita." />
+    <!--seo:end-->
 
-    <!-- Primary SEO -->
-    <meta name="description" content="Portfolio of Dominic Alvarez — Software Technical Lead in payments and fintech, founder of Syncita. .NET, NestJS, React, TypeScript, ISO 8583 and POS payment integrations, Clean Architecture." />
-    <meta name="keywords" content="Dominic Alvarez, Software Technical Lead, Full Stack Developer, Payments, Fintech, ISO 8583, .NET, NestJS, React, TypeScript, SaaS, Syncita, Ecuador" />
-    <meta name="author" content="Dominic Alvarez" />
-    <link rel="canonical" href="https://dominic-alvarez.dev/" />
-
-    <!-- Open Graph (LinkedIn, Facebook, Slack, WhatsApp) -->
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://dominic-alvarez.dev/" />
-    <meta property="og:title" content="Dominic Alvarez — Software Technical Lead & Full-Stack Engineer" />
-    <meta property="og:description" content="Portfolio of Dominic Alvarez — Software Technical Lead in payments and fintech, founder of Syncita. .NET, NestJS, React, TypeScript, ISO 8583 and POS payment integrations, Clean Architecture." />
-    <meta property="og:image" content="https://dominic-alvarez.dev/images/syncita/syncita-og.webp" />
-    <meta property="og:image:alt" content="Dominic Alvarez Portfolio" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:locale" content="en_US" />
-    <meta property="og:site_name" content="Dominic Alvarez Portfolio" />
-
-    <!-- Twitter / X Card -->
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:url" content="https://dominic-alvarez.dev/" />
-    <meta name="twitter:title" content="Dominic Alvarez — Software Technical Lead & Full-Stack Engineer" />
-    <meta name="twitter:description" content="Portfolio of Dominic Alvarez — Software Technical Lead in payments and fintech, founder of Syncita. .NET, NestJS, React, TypeScript, ISO 8583 and POS payment integrations, Clean Architecture." />
-    <meta name="twitter:image" content="https://dominic-alvarez.dev/images/syncita/syncita-og.webp" />
-
+    <!-- Motion starts hidden in the prerendered HTML; without JavaScript, show everything. -->
+    <noscript><style>#root [style*="opacity:0"]{opacity:1!important;transform:none!important;clip-path:none!important;filter:none!important}</style></noscript>
   </head>
   <body>
     <div id="root"></div>

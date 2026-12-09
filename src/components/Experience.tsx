@@ -1,5 +1,6 @@
 import React from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion } from 'framer-motion';
+import { useReducedMotion } from '../hooks/useReducedMotion';
 import { usePreferences } from '../context/preferences';
 import { EXPERIENCE, type ExperienceItem, type Role } from '../data/experience';
 import { Section, SectionHeader, Tag } from './ui/primitives';

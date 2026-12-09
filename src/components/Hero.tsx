@@ -1,14 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  AnimatePresence,
-  motion,
-  useMotionTemplate,
-  useMotionValue,
-  useReducedMotion,
-  useScroll,
-  useSpring,
-  useTransform,
-} from 'framer-motion';
+import { AnimatePresence, motion, useMotionTemplate, useMotionValue, useScroll, useSpring, useTransform } from 'framer-motion';
+import { useReducedMotion } from '../hooks/useReducedMotion';
 import type { HeroButton } from '../types/ui.types';
 import { usePortfolioConfig } from '../hooks/usePortfolioConfig';
 import { usePreferences } from '../context/preferences';
@@ -170,6 +162,11 @@ const Hero: React.FC<HeroProps> = ({
           transition: { duration: 0.8, ease: EASE, delay },
         };
 
+  // The intro paragraph is the LCP element: it only rises into place, never starts invisible, so it
+  // paints with the prerendered HTML instead of waiting for JavaScript.
+  const rise = (delay: number) =>
+    reduce ? {} : { initial: { y: 12 }, animate: { y: 0 }, transition: { duration: 0.8, ease: EASE, delay } };
+
   return (
     <section
       ref={sectionRef}
@@ -210,11 +207,14 @@ const Hero: React.FC<HeroProps> = ({
               key={locale}
               className="mt-7 text-[2.6rem] leading-[1.04] font-semibold tracking-[-0.04em] text-fg sm:text-6xl lg:text-[4.5rem]"
             >
+              {/* Name first for search engines and screen readers; the visible headline is the role. */}
+              <span className="sr-only">Dominic Alvarez, </span>
               <span onClick={triggerConfetti} className="block cursor-default select-none" title="👀">
                 <MaskText text={greeting} onView={false} delay={0.12} stagger={0.06} />
               </span>
               {title.map((line, i) => (
                 <span key={i} className="block">
+                  {' '}
                   <MaskText
                     text={line}
                     onView={false}
@@ -227,7 +227,7 @@ const Hero: React.FC<HeroProps> = ({
               ))}
             </h1>
 
-            <motion.p {...fade(0.45)} key={`d-${locale}`} className="mt-6 max-w-xl text-lg leading-8 text-fg-muted">
+            <motion.p {...rise(0.45)} key={`d-${locale}`} className="mt-6 max-w-xl text-lg leading-8 text-fg-muted">
               {renderInline(description)}
             </motion.p>
 

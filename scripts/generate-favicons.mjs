@@ -62,3 +62,37 @@ const entries = pngs.map((png, i) => {
 await writeFile(path.join(out, 'favicon.ico'), Buffer.concat([header, ...entries, ...pngs]));
 
 console.log('Favicons generated in public/favicon/');
+
+// Social card (Open Graph / X), 1200×630: the "da." mark, name and role on the site's dark surface.
+const mark = svg
+  .replace(/^﻿/, '')
+  .replace(/<svg[^>]*>/, '')
+  .replace(/<title>[^<]*<\/title>/, '')
+  .replace('</svg>', '');
+const tags = ['.NET', 'NestJS', 'React', 'TypeScript', 'ISO 8583', 'Azure'];
+let tx = 80;
+const tagEls = tags
+  .map((t) => {
+    const w = 26 + t.length * 12.4;
+    const el = `<rect x="${tx}" y="470" width="${w}" height="44" rx="8" fill="#111113" stroke="#27272a"/><text x="${tx + w / 2}" y="499" text-anchor="middle" font-family="Cascadia Mono, Consolas, monospace" font-size="20" fill="#a1a1aa">${t}</text>`;
+    tx += w + 12;
+    return el;
+  })
+  .join('');
+const og = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <radialGradient id="glow" cx="0.85" cy="0.1" r="0.55"><stop offset="0" stop-color="#22d3ee" stop-opacity="0.18"/><stop offset="1" stop-color="#22d3ee" stop-opacity="0"/></radialGradient>
+    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#ffffff" fill-opacity="0.07"/></pattern>
+  </defs>
+  <rect width="1200" height="630" fill="#09090b"/>
+  <rect width="1200" height="630" fill="url(#dots)"/>
+  <rect width="1200" height="630" fill="url(#glow)"/>
+  <svg x="80" y="72" width="64" height="64" viewBox="0 0 64 64">${mark}</svg>
+  <text x="164" y="113" font-family="Cascadia Mono, Consolas, monospace" font-size="22" fill="#a1a1aa">dominic-alvarez.dev</text>
+  <text x="76" y="352" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="76" font-weight="700" letter-spacing="-3" fill="#fafafa">Dominic Alvarez</text>
+  <text x="80" y="414" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="34" font-weight="500" letter-spacing="-0.6" fill="#d4d4d8">Software Technical Lead in payments <tspan fill="#22d3ee">·</tspan> Founder of Syncita</text>
+  ${tagEls}
+</svg>`;
+await mkdir(path.join(root, 'public', 'og'), { recursive: true });
+await sharp(Buffer.from(og)).png({ compressionLevel: 9 }).toFile(path.join(root, 'public', 'og', 'dominic-alvarez-og.png'));
+console.log('Social card generated in public/og/');

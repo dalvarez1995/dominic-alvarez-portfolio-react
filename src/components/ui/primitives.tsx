@@ -1,5 +1,6 @@
-import React, { useEffect, useRef } from 'react';
-import { animate, motion, useInView, useReducedMotion, type Variants } from 'framer-motion';
+import React, { createContext, useContext, useEffect, useRef } from 'react';
+import { animate, motion, useInView, type Variants } from 'framer-motion';
+import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { BrandFor } from './BrandIcon';
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
@@ -16,11 +17,17 @@ export const Section: React.FC<
 > = ({ id, className = '', tone = 'base', children }) => (
   <section
     id={id}
+    aria-labelledby={`${id}-title`}
     className={`relative py-24 md:py-32 ${tone === 'subtle' ? 'border-y border-line bg-bg-subtle' : 'bg-bg'} ${className}`}
   >
-    <Container className="relative">{children}</Container>
+    <SectionIdContext.Provider value={id}>
+      <Container className="relative">{children}</Container>
+    </SectionIdContext.Provider>
   </section>
 );
+
+/** Lets SectionHeader give its h2 the id the enclosing section is labelled by. */
+const SectionIdContext = createContext<string | null>(null);
 
 const maskWord: Variants = {
   hidden: { y: '108%' },
@@ -37,11 +44,12 @@ export const MaskText: React.FC<{
   delay?: number;
   stagger?: number;
   as?: 'span' | 'h2' | 'h1' | 'p';
+  id?: string;
   onView?: boolean;
   wordClassName?: string;
   /** Sweeps an accent marker stroke under the final word; the value is its delay in seconds. */
   markLastWord?: number;
-}> = ({ text, className = '', delay = 0, stagger = 0.035, as = 'span', onView = true, wordClassName = '', markLastWord }) => {
+}> = ({ text, className = '', delay = 0, stagger = 0.035, as = 'span', id, onView = true, wordClassName = '', markLastWord }) => {
   const reduce = useReducedMotion();
   const Comp = motion[as];
   const words = text.split(' ');
@@ -50,15 +58,15 @@ export const MaskText: React.FC<{
     : { animate: 'show' };
   return (
     <Comp
+      id={id}
       className={className}
       initial={reduce ? false : 'hidden'}
       {...trigger}
       transition={{ staggerChildren: stagger, delayChildren: delay }}
-      aria-label={text}
     >
       {words.map((w, i) => (
         <React.Fragment key={`${w}-${i}`}>
-          <span className="relative isolate -mb-[0.12em] inline-block overflow-hidden pb-[0.12em] align-top" aria-hidden>
+          <span className="relative isolate -mb-[0.12em] inline-block overflow-hidden pb-[0.12em] align-top">
             {markLastWord !== undefined && i === words.length - 1 && (
               <motion.span
                 className="absolute inset-x-0 bottom-[0.16em] -z-[1] h-[0.3em] rounded-[0.06em] bg-accent/25 dark:bg-accent/20"
@@ -127,10 +135,9 @@ export const SplitText: React.FC<{
       initial={reduce ? false : 'hidden'}
       {...trigger}
       transition={{ staggerChildren: 0.04, delayChildren: delay }}
-      aria-label={text}
     >
       {words.map((w, i) => (
-        <motion.span key={`${w}-${i}`} variants={wordVariants} className={`inline-block will-change-transform ${wordClassName}`} aria-hidden>
+        <motion.span key={`${w}-${i}`} variants={wordVariants} className={`inline-block will-change-transform ${wordClassName}`}>
           {w}
           {i < words.length - 1 && ' '}
         </motion.span>
@@ -167,13 +174,16 @@ export const SectionHeader: React.FC<{
   description?: string;
   action?: React.ReactNode;
   size?: 'lg' | 'xl';
-}> = ({ title, description, action, size = 'lg' }) => (
+}> = ({ title, description, action, size = 'lg' }) => {
+  const sectionId = useContext(SectionIdContext);
+  return (
   <header className="mb-14 md:mb-20">
     <Rule />
     <div className="mt-8 grid grid-cols-1 gap-6 md:mt-10 lg:grid-cols-12 lg:items-end lg:gap-10">
       <MaskText
         key={title}
         as="h2"
+        id={sectionId ? `${sectionId}-title` : undefined}
         text={title}
         className={`font-semibold text-fg lg:col-span-8 ${
           size === 'xl'
@@ -195,7 +205,8 @@ export const SectionHeader: React.FC<{
       )}
     </div>
   </header>
-);
+  );
+};
 
 /** Card with a mouse-following spotlight and glowing border on hover. */
 export const SpotlightCard: React.FC<React.PropsWithChildren<{ className?: string; innerClassName?: string }>> = ({
@@ -250,7 +261,7 @@ export const AnimatedNumber: React.FC<{ value: string; className?: string }> = (
 
   return (
     <span ref={ref} className={`tabular-nums ${className ?? ''}`}>
-      {target === null ? value : `0${suffix}`}
+      {value}
     </span>
   );
 };

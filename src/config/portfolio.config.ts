@@ -279,7 +279,7 @@ export const defaultPortfolioConfig: PortfolioConfig = {
     titleTemplate: "{name} — {role} | Portfolio",
     description: "Portfolio of Dominic Alvarez — Software Technical Lead in payments and fintech, founder of Syncita. .NET, NestJS, React, TypeScript, ISO 8583 and POS payment integrations, Clean Architecture.",
     keywords: ["Dominic Alvarez", "Software Technical Lead", "Full Stack Developer", "Payments", "Fintech", "ISO 8583", ".NET", "NestJS", "React", "TypeScript", "SaaS", "Syncita", "Ecuador"],
-    ogImage: "/images/syncita/syncita-og.webp"
+    ogImage: "/og/dominic-alvarez-og.png"
   }
 };
 

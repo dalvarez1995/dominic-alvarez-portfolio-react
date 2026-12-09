@@ -20,13 +20,15 @@ const clock24 = () =>
 
 /** Live local time in Guayaquil, refreshed every 30s. */
 function useLocalTime(locale: string) {
-  const [time, setTime] = useState(() => formatTime(locale));
+  // Starts empty so the prerendered HTML (built at another time) matches the first client render.
+  const [now, setNow] = useState({ time: '', leet: false });
   useEffect(() => {
-    setTime(formatTime(locale));
-    const id = setInterval(() => setTime(formatTime(locale)), 30_000);
+    const tick = () => setNow({ time: formatTime(locale), leet: clock24() === '13:37' });
+    tick();
+    const id = setInterval(tick, 30_000);
     return () => clearInterval(id);
   }, [locale]);
-  return { time, leet: clock24() === '13:37' };
+  return now;
 }
 
 export default function Footer() {
