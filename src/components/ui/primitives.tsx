@@ -289,6 +289,6 @@ export const Monogram: React.FC<{ size?: number; className?: string; title?: str
       strokeLinecap="round"
       d="M28 15.5V46M28 38a8 8 0 1 1-16 0a8 8 0 1 1 16 0M48 30.5V46M48 38a8 8 0 1 1-16 0a8 8 0 1 1 16 0"
     />
-    <path fill="#22D3EE" d="M52.5 41h5.5v5.5h-5.5Z" />
+    <path className="monogram-dot" fill="#22D3EE" d="M52.5 41h5.5v5.5h-5.5Z" />
   </svg>
 );

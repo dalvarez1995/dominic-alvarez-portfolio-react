@@ -8,6 +8,8 @@ import Projects from './components/Projects';
 import Education from './components/Education';
 import Contact from './components/Contact';
 import Footer from './components/Footer';
+import Experience from './components/Experience';
+import EasterEggs from './easter-eggs/EasterEggs';
 
 // Import custom configuration here if different from default
 // import { customPortfolioConfig } from './config/custom.config';
@@ -153,6 +155,9 @@ function App() {
           languages={config.about.languages}
         />
 
+        {/* Experience Section */}
+        <Experience />
+
         {/* Projects Section */}
         <Projects 
           title={config.projects.title}
@@ -176,6 +181,7 @@ function App() {
 
       {/* Footer */}
       <Footer />
+      <EasterEggs />
     </div>
   );
 }

@@ -26,6 +26,7 @@ export const defaultPortfolioConfig: PortfolioConfig = {
   navigation: [
     { name: "Home", href: "#home", icon: "fas fa-home" },
     { name: "About", href: "#about", icon: "fas fa-user" },
+    { name: "Experience", href: "#experience", icon: "fas fa-briefcase" },
     { name: "Projects", href: "#projects", icon: "fas fa-briefcase" },
     { name: "Education", href: "#education", icon: "fas fa-graduation-cap" },
     { name: "Contact", href: "#contact", icon: "fas fa-envelope" }
@@ -45,8 +46,8 @@ export const defaultPortfolioConfig: PortfolioConfig = {
 
   about: {
     description: [
-      "Software Technical Lead with deep expertise in enterprise full-stack development, currently building [Syncita](https://syncita.app) — a multi-tenant SaaS platform — as founder and sole architect. I obsess over both the engineering craft and the user experience.",
-      "Over years working across .NET, NestJS, React, React Native, and self-hosted DevOps stacks, I've shipped enterprise migrations, payment orchestration systems, and now my own SaaS product in production."
+      "Software engineer and technical lead with 7+ years building mission-critical systems. I am Technical Lead for debit payments at Banco Bolivariano and the founder and sole developer of [Syncita](https://syncita.app), a multi-tenant B2B SaaS that automates appointment management.",
+      "Much of my work is in payments: integrations for card processors such as Datafast, ISO 8583 messaging, and payment controllers that connect physical POS terminals to web apps over WebSockets on .NET. I design with Clean Architecture, CQRS and DDD across microservices and event-driven systems, set up CI/CD and quality standards, and enjoy mentoring teams. UX certifications help me close the gap between complex engineering and products people can actually use."
     ],
     stats: [
       { value: "7+", label: "Years Exp", description: "Professional experience" },
@@ -64,7 +65,13 @@ export const defaultPortfolioConfig: PortfolioConfig = {
         name: "Backend Mastery",
         icon: "fas fa-server",
         color: "accent",
-        skills: [".NET Core", "Node.js", "SQL Server", "Azure", "AWS"]
+        skills: [".NET Core", "C#", "Node.js", "SQL Server", "Azure", "AWS"]
+      },
+      {
+        name: "Payments & Architecture",
+        icon: "fas fa-credit-card",
+        color: "accent",
+        skills: ["ISO 8583", "POS integration", "WebSockets", "Clean Architecture", "CQRS", "DDD", "Microservices", "Event-driven"]
       },
       {
         name: "AI Engineering",
@@ -104,45 +111,38 @@ export const defaultPortfolioConfig: PortfolioConfig = {
       {
         id: "syncita",
         title: "Syncita",
-        category: "SaaS Platform · Founder",
-        description: "Founder & sole architect of Syncita, the smart scheduling platform for service businesses in Ecuador — clinics, spas, salons, gyms and more. A production SaaS that automates bookings, payments and reminders end to end: a 24/7 WhatsApp AI agent books appointments, SRI-authorized e-invoices go out automatically, and Payphone handles online payments. Built as a TypeScript monorepo: NestJS 11 API, React 19 client, multi-tenant PostgreSQL with Prisma, Redis, and self-hosted infrastructure on Coolify.",
+        category: "SaaS Platform",
+        tagline: "Scheduling and practice management for clinics, aesthetic centers and spas in Ecuador.",
+        description: "Bookings, payments and electronic invoicing in one product, built end to end as a NestJS 11 API and a React 19 web client.",
         logo: "/images/syncita/syncita-logo-dark.webp",
         flagship: true,
-        responsibilities: [
-          "Sole architect & founder — product, backend, frontend, and DevOps all in one",
-          "WhatsApp AI agent on Meta's Cloud API: multi-provider LLM tool calling, human handoff, and full tracing with Langfuse",
-          "Ecuadorian SRI e-invoicing: XAdES-BES-signed invoices and credit notes per business and establishment",
-          "Payphone payments: subscriptions, trials and grace periods, payment links, and automated debt reminders",
-          "Row-level multi-tenant isolation across 15+ business modules, plus multi-branch support with per-branch hours and time zones",
-          "Real-time Socket.IO gateways, scheduled jobs and Redis; AWS S3/SES; self-hosted deploys on Coolify",
-          "End-to-end typed error system with structured codes (backend → frontend registry)"
+        capabilities: [
+          { icon: "fab fa-whatsapp", title: "WhatsApp AI agent", description: "Books, confirms and reschedules on Meta’s Cloud API, with handoff to a person." },
+          { icon: "fas fa-microchip", title: "Multi-LLM, fully traced", description: "Vercel AI SDK across Anthropic, OpenAI, Google and Groq, traced in Langfuse." },
+          { icon: "fas fa-file-invoice", title: "SRI e-invoicing", description: "XAdES-BES-signed invoices and credit notes, with an emission point per location." },
+          { icon: "fas fa-credit-card", title: "Payphone payments", description: "Subscriptions, payment links and debt reminders on WhatsApp, the panel and the portal." },
+          { icon: "fas fa-building", title: "Multi-tenant, multi-location", description: "Tenant-scoped data across 100+ models; hours and time zone per location." },
+          { icon: "fas fa-shield-halved", title: "Verified integrations", description: "Google OAuth verification for restricted Calendar scopes; Meta Tech Provider." }
         ],
         highlights: [
-          { icon: "fab fa-whatsapp", title: "AI agent with human handoff", description: "Books 24/7 on WhatsApp and hands the chat to staff when needed, with an emergency stop.", when: "Dec 2026" },
-          { icon: "fas fa-link", title: "Payment links & debt reminders", description: "One Payphone link per outstanding balance, sent automatically.", when: "Dec 2026" },
-          { icon: "fas fa-stamp", title: "Loyalty in the wallet", description: "Stamp cards as Google & Apple Wallet passes, QR check-in and verified reviews.", when: "Nov 2026" },
-          { icon: "fas fa-cube", title: "3D clinical viewer", description: "STL, PLY, OBJ and GLB models, shared with labs through a PIN.", when: "Nov 2026" },
-          { icon: "fas fa-code-branch", title: "Multi-branch", description: "Per-branch hours, time zones, staff, public booking and SRI invoicing.", when: "Oct 2026" }
+          { icon: "fas fa-signature", title: "Signatures from the client’s phone", when: "Dec 2026" },
+          { icon: "fas fa-link", title: "Debt reminders with a payment link", when: "Dec 2026" },
+          { icon: "fas fa-stamp", title: "Loyalty cards in Google & Apple Wallet", when: "Nov 2026" },
+          { icon: "fas fa-cube", title: "3D viewer for STL, PLY, OBJ and GLB", when: "Nov 2026" },
+          { icon: "fas fa-code-branch", title: "Multiple locations", when: "Oct 2026" }
         ],
         technologies: [
           { name: "NestJS 11", color: "accent" },
           { name: "React 19", color: "accent" },
-          { name: "TypeScript", color: "primary" },
-          { name: "PostgreSQL", color: "primary" },
-          { name: "Redis", color: "primary" },
-          { name: "Prisma", color: "primary" },
-          { name: "Tailwind v4", color: "accent" },
-          { name: "shadcn/ui", color: "accent" },
-          { name: "Langfuse", color: "accent" },
-          { name: "Coolify", color: "primary" },
-          { name: "Docker", color: "primary" }
+          { name: "TypeScript", color: "accent" },
+          { name: "PostgreSQL", color: "accent" },
+          { name: "Prisma", color: "accent" },
+          { name: "Redis", color: "accent" },
+          { name: "Socket.IO", color: "accent" },
+          { name: "Docker", color: "accent" },
+          { name: "Coolify", color: "accent" }
         ],
-        features: [
-          { icon: "fas fa-building", title: "Multi-tenant", description: "Workspace isolation", color: "accent" },
-          { icon: "fas fa-bolt", title: "Real-time", description: "Socket.IO + Redis", color: "accent" },
-          { icon: "fas fa-robot", title: "AI Agents", description: "Multi-LLM + Langfuse", color: "accent" },
-          { icon: "fas fa-shield-halved", title: "Production", description: "Self-hosted, observable", color: "accent" }
-        ],
+        features: [],
         type: "personal",
         links: [
           { type: "demo", url: "https://syncita.app" }
@@ -277,8 +277,8 @@ export const defaultPortfolioConfig: PortfolioConfig = {
   seo: {
     title: "Dominic Alvarez — Software Technical Lead & Full-Stack Engineer",
     titleTemplate: "{name} — {role} | Portfolio",
-    description: "Portfolio of Dominic Alvarez — Software Technical Lead, founder of Syncita. Expert in NestJS, React 19, TypeScript, PostgreSQL, and self-hosted cloud infrastructure.",
-    keywords: ["Dominic Alvarez", "Software Technical Lead", "Full Stack Developer", "NestJS", "React", "TypeScript", "PostgreSQL", "SaaS", "Syncita", "Ecuador"],
+    description: "Portfolio of Dominic Alvarez — Software Technical Lead in payments and fintech, founder of Syncita. .NET, NestJS, React, TypeScript, ISO 8583 and POS payment integrations, Clean Architecture.",
+    keywords: ["Dominic Alvarez", "Software Technical Lead", "Full Stack Developer", "Payments", "Fintech", "ISO 8583", ".NET", "NestJS", "React", "TypeScript", "SaaS", "Syncita", "Ecuador"],
     ogImage: "/images/syncita/syncita-og.webp"
   }
 };

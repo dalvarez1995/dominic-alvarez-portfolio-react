@@ -209,164 +209,204 @@ const FeatureList: React.FC<{ features: Project['features'] }> = ({ features }) 
   </motion.dl>
 );
 
-/** Changelog-style list of recently shipped capabilities, with a rail that draws down as it enters. */
+/** Slim dated changelog: one line per shipped capability. */
 const WhatsNew: React.FC<{ items: ProjectHighlight[] }> = ({ items }) => {
   const { t } = usePreferences();
-  const reduce = useReducedMotion();
   return (
-    <section aria-labelledby="whats-new" className="rounded-xl border border-line bg-card p-5 shadow-card sm:p-6">
-      <h4 id="whats-new" className="flex items-center gap-2 text-sm font-semibold text-fg">
-        <span className="relative flex h-2 w-2">
-          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-50" />
-          <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
-        </span>
+    <section aria-labelledby="whats-new">
+      <h4 id="whats-new" className="font-mono text-[11px] tracking-wide text-fg-subtle uppercase">
         {t('projects.whatsNew')}
       </h4>
-      <div className="relative mt-5">
-        <motion.span
-          aria-hidden
-          className="absolute top-1 bottom-1 left-[15px] w-px origin-top bg-line-strong"
-          initial={reduce ? false : { scaleY: 0 }}
-          whileInView={{ scaleY: 1 }}
-          viewport={{ once: true, margin: '0px 0px -60px 0px' }}
-          transition={{ duration: 1.1, ease: EASE }}
-        />
+      <motion.ol
+        className="mt-3 divide-y divide-line border-y border-line"
+        variants={staggerParent}
+        initial="hidden"
+        whileInView="show"
+        viewport={{ once: true, margin: '0px 0px -40px 0px' }}
+      >
+        {items.map((h) => (
+          <motion.li key={h.title} variants={staggerChild} className="flex items-baseline gap-3 py-2.5 text-sm">
+            <i className={`${h.icon} w-4 shrink-0 text-center text-[11px] text-fg-subtle`} aria-hidden />
+            <span className="min-w-0 flex-1 leading-5 text-fg-muted">{h.title}</span>
+            {h.when && <span className="shrink-0 font-mono text-[11px] text-fg-subtle tabular-nums">{h.when}</span>}
+          </motion.li>
+        ))}
+      </motion.ol>
+    </section>
+  );
+};
+
+const CHAT = {
+  en: {
+    biz: 'Your clinic',
+    status: 'AI assistant · online',
+    note: 'Illustrative conversation',
+    msgs: [
+      { me: false, text: 'Hi! Do you have a facial on Thursday afternoon?' },
+      { me: true, text: 'Hi! Thursday I have 3:30 pm or 5:00 pm at the downtown location. Which works for you?' },
+      { me: false, text: '3:30 please' },
+      { me: true, text: 'Booked: facial, Thu 3:30 pm, downtown. Here is your Payphone link to confirm.', pay: 'Pay with Payphone' },
+    ],
+  },
+  es: {
+    biz: 'Tu clínica',
+    status: 'Asistente IA · en línea',
+    note: 'Conversación ilustrativa',
+    msgs: [
+      { me: false, text: 'Hola, ¿tienen cita para limpieza facial el jueves en la tarde?' },
+      { me: true, text: '¡Hola! El jueves tengo 15:30 o 17:00 en la sede Centro. ¿Cuál prefieres?' },
+      { me: false, text: 'A las 15:30 porfa' },
+      { me: true, text: 'Listo: limpieza facial, jue 15:30, sede Centro. Te dejo el link de Payphone para confirmar.', pay: 'Pagar con Payphone' },
+    ],
+  },
+} as const;
+
+/** A small WhatsApp-style thread showing what the AI agent actually does: book, then send a payment link. */
+const AgentChat: React.FC = () => {
+  const { locale } = usePreferences();
+  const reduce = useReducedMotion();
+  const c = CHAT[locale];
+  return (
+    <figure className="relative mx-auto w-full max-w-[360px]">
+      <div className="overflow-hidden rounded-2xl border border-line bg-card shadow-card">
+        <div className="flex items-center gap-3 border-b border-line px-4 py-3">
+          <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+            <i className="fab fa-whatsapp text-sm" aria-hidden />
+          </span>
+          <div className="min-w-0 leading-tight">
+            <p className="text-sm font-medium text-fg">{c.biz}</p>
+            <p className="text-[11px] text-fg-subtle">{c.status}</p>
+          </div>
+        </div>
         <motion.ol
-          className="space-y-5"
-          variants={staggerParent}
+          className="space-y-2 bg-bg-subtle px-3 py-4"
           initial="hidden"
           whileInView="show"
-          viewport={{ once: true, margin: '0px 0px -60px 0px' }}
+          viewport={{ once: true, margin: '0px 0px -80px 0px' }}
+          variants={{ hidden: {}, show: { transition: { staggerChildren: reduce ? 0 : 0.35, delayChildren: 0.15 } } }}
         >
-          {items.map((h) => (
-            <motion.li key={h.title} variants={staggerChild} className="relative flex gap-4">
-              <span className="relative z-[1] inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line bg-card text-accent">
-                <i className={`${h.icon} text-xs`} aria-hidden />
-              </span>
-              <div className="min-w-0 pt-0.5">
-                <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-                  <p className="text-sm font-medium text-fg">{h.title}</p>
-                  {h.when && <span className="font-mono text-[11px] text-fg-subtle tabular-nums">{h.when}</span>}
-                </div>
-                <p className="mt-1 text-[13px] leading-5 text-fg-muted">{h.description}</p>
+          {c.msgs.map((m, i) => (
+            <motion.li
+              key={i}
+              className={`flex ${m.me ? 'justify-end' : 'justify-start'}`}
+              variants={{
+                hidden: reduce ? { opacity: 1 } : { opacity: 0, y: 8, scale: 0.97 },
+                show: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.35, ease: EASE } },
+              }}
+              style={{ transformOrigin: m.me ? 'bottom right' : 'bottom left' }}
+            >
+              <div
+                className={`max-w-[82%] rounded-xl px-3 py-2 text-[13px] leading-5 ${
+                  m.me
+                    ? 'rounded-br-sm bg-emerald-500/12 text-fg ring-1 ring-emerald-500/20'
+                    : 'rounded-bl-sm bg-card text-fg ring-1 ring-line'
+                }`}
+              >
+                {m.text}
+                {'pay' in m && (
+                  <span className="mt-2 flex items-center gap-2 rounded-lg bg-card px-2.5 py-2 text-xs font-medium text-fg ring-1 ring-line">
+                    <i className="fas fa-credit-card text-[10px] text-accent" aria-hidden />
+                    {m.pay}
+                  </span>
+                )}
               </div>
             </motion.li>
           ))}
         </motion.ol>
       </div>
-    </section>
+      <figcaption className="mt-2 text-center text-[11px] text-fg-subtle">{c.note}</figcaption>
+    </figure>
   );
 };
-
-const linkIcon = (type: string) =>
-  type === 'github' ? 'fab fa-github' : type === 'demo' ? 'fas fa-arrow-up-right-from-square' : 'fas fa-book-open';
 
 // ─── Flagship Card ────────────────────────────────────────────────────────────
 
 const FlagshipCard: React.FC<{ project: Project }> = ({ project }) => {
   const { t } = usePreferences();
   const live = project.links?.find((l) => l.type === 'demo');
+  const host = live?.url.replace(/^https?:\/\//, '').replace(/\/$/, '');
   return (
     <Reveal>
       <SpotlightCard className="overflow-hidden">
-        <article className="grid grid-cols-1 lg:grid-cols-2">
+        <article className="grid grid-cols-1 lg:grid-cols-12">
           {/* Content */}
-          <div className="min-w-0 p-6 sm:p-8 lg:p-12">
-            <div className="flex flex-wrap items-center gap-3">
-              <span className="inline-flex h-6 items-center gap-1.5 rounded-full bg-inverse px-2.5 text-[11px] font-semibold tracking-wide text-inverse-fg uppercase">
-                <i className="fas fa-star text-[8px]" aria-hidden />
-                {t('projects.founder')}
-              </span>
-              <span className="text-sm text-fg-muted">{project.category}</span>
-            </div>
-
-            <div className="mt-6">
-              {project.logo ? (
-                <span className="inline-flex h-12 items-center rounded-lg bg-ink px-4 ring-1 ring-line">
-                  <img src={project.logo} alt={project.title} className="h-7 w-auto object-contain" />
+          <div className="min-w-0 p-6 sm:p-8 lg:col-span-7 lg:p-12">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                {project.logo ? (
+                  <span className="inline-flex h-10 items-center rounded-lg bg-ink px-3 ring-1 ring-line">
+                    <img src={project.logo} alt={project.title} className="h-6 w-auto object-contain" />
+                  </span>
+                ) : (
+                  <h3 className="text-2xl font-semibold tracking-tight text-fg">{project.title}</h3>
+                )}
+                <span className="text-sm text-balance text-fg-muted">
+                  {t('projects.founder')} · {project.category}
                 </span>
-              ) : (
-                <h3 className="text-3xl font-semibold tracking-tight text-fg">{project.title}</h3>
-              )}
-            </div>
-
-            <p className="mt-6 leading-7 text-fg-muted">{project.description}</p>
-
-            {project.responsibilities && (
-              <div className="mt-8">
-                <h4 className="text-sm font-semibold text-fg">{t('projects.responsibilities')}</h4>
-                <motion.ul
-                  className="mt-4 space-y-3"
-                  variants={staggerParent}
-                  initial="hidden"
-                  whileInView="show"
-                  viewport={{ once: true, margin: '0px 0px -40px 0px' }}
-                >
-                  {project.responsibilities.map((r) => (
-                    <motion.li key={r} variants={staggerChild} className="flex gap-3 text-sm leading-6 text-fg-muted">
-                      <span className="mt-1.5 inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full bg-accent-soft">
-                        <i className="fas fa-check text-[7px] text-accent" aria-hidden />
-                      </span>
-                      <span>{r}</span>
-                    </motion.li>
-                  ))}
-                </motion.ul>
               </div>
-            )}
-
-            <div className="mt-8 flex flex-wrap gap-2">
-              {project.technologies.map((tech) => (
-                <Tag key={tech.name}>{tech.name}</Tag>
-              ))}
-            </div>
-
-            {project.links && project.links.length > 0 && (
-              <div className="mt-8 flex flex-wrap gap-3">
-                {project.links.map((link) => (
-                  <a
-                    key={link.url}
-                    href={link.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={`${buttonClass(link.type === 'demo' ? 'primary' : 'secondary')} group`}
-                  >
-                    {t(`projects.link.${link.type}`)}
-                    <i
-                      className={`${linkIcon(link.type)} text-xs transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5`}
-                      aria-hidden
-                    />
-                  </a>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Visual */}
-          <div className="relative min-w-0 overflow-hidden border-t border-line bg-bg-subtle p-6 sm:p-8 lg:border-t-0 lg:border-l lg:p-12">
-            <div aria-hidden className="bg-dots pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]" />
-            <div className="relative flex flex-col gap-6 lg:sticky lg:top-28">
               {live && (
                 <a
                   href={live.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group flex items-center gap-3 rounded-lg border border-emerald-500/25 bg-emerald-500/10 px-4 py-3 text-sm font-medium text-emerald-700 transition-colors hover:border-emerald-500/40 dark:text-emerald-300"
+                  className={`${buttonClass('primary')} group`}
+                  aria-label={`${t('projects.live')}: ${host}`}
                 >
-                  <span className="relative flex h-2 w-2">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
-                    <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+                  <span className="relative flex h-1.5 w-1.5" aria-hidden>
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60 motion-reduce:hidden" />
+                    <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500" />
                   </span>
-                  <span className="flex-1">
-                    {t('projects.live')} · {live.url.replace(/^https?:\/\//, '')}
-                  </span>
+                  {host}
                   <i
-                    className="fas fa-arrow-up-right-from-square text-xs transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    className="fas fa-arrow-up-right-from-square text-[10px] transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                     aria-hidden
                   />
                 </a>
               )}
+            </div>
+
+            {project.tagline && (
+              <p className="mt-8 text-[clamp(1.35rem,2.4vw,1.75rem)] leading-tight font-semibold tracking-[-0.02em] text-balance text-fg">
+                {project.tagline}
+              </p>
+            )}
+            <p className="mt-4 max-w-xl leading-7 text-fg-muted">{project.description}</p>
+
+            {project.capabilities && (
+              <motion.ul
+                className="mt-10 grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2"
+                variants={staggerParent}
+                initial="hidden"
+                whileInView="show"
+                viewport={{ once: true, margin: '0px 0px -40px 0px' }}
+              >
+                {project.capabilities.map((c) => (
+                  <motion.li key={c.title} variants={staggerChild} className="flex gap-3">
+                    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line bg-bg-subtle text-accent">
+                      <i className={`${c.icon} text-xs`} aria-hidden />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium text-fg">{c.title}</p>
+                      <p className="mt-1 text-[13px] leading-5 text-fg-muted">{c.description}</p>
+                    </div>
+                  </motion.li>
+                ))}
+              </motion.ul>
+            )}
+
+            <div className="mt-10 flex flex-wrap gap-2 border-t border-line pt-6">
+              {project.technologies.map((tech) => (
+                <Tag key={tech.name}>{tech.name}</Tag>
+              ))}
+            </div>
+          </div>
+
+          {/* Visual */}
+          <div className="relative min-w-0 overflow-hidden border-t border-line bg-bg-subtle p-6 sm:p-8 lg:col-span-5 lg:border-t-0 lg:border-l lg:p-10">
+            <div aria-hidden className="bg-dots pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]" />
+            <div className="relative flex flex-col gap-10 lg:sticky lg:top-28">
+              <AgentChat />
               {project.highlights && project.highlights.length > 0 && <WhatsNew items={project.highlights} />}
-              <FeatureList features={project.features} />
             </div>
           </div>
         </article>
@@ -374,6 +414,9 @@ const FlagshipCard: React.FC<{ project: Project }> = ({ project }) => {
     </Reveal>
   );
 };
+
+const linkIcon = (type: string) =>
+  type === 'github' ? 'fab fa-github' : type === 'demo' ? 'fas fa-arrow-up-right-from-square' : 'fas fa-book-open';
 
 // ─── Regular Project Card ─────────────────────────────────────────────────────
 

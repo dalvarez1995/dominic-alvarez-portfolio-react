@@ -79,7 +79,7 @@ const Hero: React.FC<HeroProps> = ({
   const { scrollYProgress } = useScroll({ target: sectionRef, offset: ['start start', 'end start'] });
   const contentY = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : 80]);
   const contentOpacity = useTransform(scrollYProgress, [0, 0.8], [1, reduce ? 1 : 0]);
-  const orbitY = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : 140]);
+  const visualY = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : 140]);
 
   // Pointer-reactive dot field: the grid lights up in the accent colour around the cursor,
   // trailing it on a spring so it feels like light, not a cursor sticker. Fine pointers only.
@@ -134,17 +134,16 @@ const Hero: React.FC<HeroProps> = ({
   }, []);
 
   useEffect(() => {
-    console.log('%c👋 Hey, devtools explorer!', 'font-size:16px; color:#0891b2; font-weight:bold;');
-    console.log('%cBuilt by Dominic Alvarez — dominic-alvarez.dev', 'color:#71717a; font-size:13px;');
-    console.log('%cStack: React 19 · TypeScript · Tailwind v4 · Framer Motion · Vite 7', 'color:#71717a; font-size:11px;');
-    console.log('%c💡 Tip: try the Konami code on the hero...', 'color:#7c3aed; font-size:11px; font-style:italic;');
+
+
+
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setKonamiActive(false);
         return;
       }
-      konamiSeqRef.current = [...konamiSeqRef.current, e.key].slice(-KONAMI.length);
+      konamiSeqRef.current = [...konamiSeqRef.current, e.key.length === 1 ? e.key.toLowerCase() : e.key].slice(-KONAMI.length);
       if (konamiSeqRef.current.join(',') === KONAMI.join(',')) {
         setKonamiActive(true);
         konamiSeqRef.current = [];
@@ -279,7 +278,7 @@ const Hero: React.FC<HeroProps> = ({
             </motion.div>
           </motion.div>
 
-          <motion.div className="relative hidden lg:col-span-5 lg:block" style={{ y: orbitY }}>
+          <motion.div className="relative lg:col-span-5" style={{ y: visualY }} {...fade(0.5)}>
             <HeroOrbit />
           </motion.div>
         </div>

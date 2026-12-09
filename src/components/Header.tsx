@@ -89,6 +89,7 @@ const Header: React.FC<HeaderProps> = ({ name, navigation, className = '' }) => 
               e.preventDefault();
               go('#home');
             }}
+            data-egg="logo"
             className="group -m-1 flex items-center gap-3 rounded-lg p-1"
             aria-label={`${name}, ${t('nav.home')}`}
           >

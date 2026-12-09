@@ -6,7 +6,7 @@ export const BrandIcon: React.FC<{ brand: BrandKey; className?: string; size?: n
   className = '',
   size = 14,
 }) => {
-  if (brand === 'aws' || brand === 'azure') {
+  if (brand === 'aws' || brand === 'azure' || brand === 'microsoft') {
     return (
       <i
         className={`${FA[brand]} inline-flex shrink-0 items-center justify-center ${className}`}

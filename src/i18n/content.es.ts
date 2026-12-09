@@ -9,30 +9,23 @@ type ProjectOverride = Partial<Omit<Project, 'features'>> & {
 
 export const esProjects: Record<string, ProjectOverride> = {
   syncita: {
-    category: 'Plataforma SaaS · Fundador',
-    description:
-      'Fundador y arquitecto único de Syncita, la plataforma de agendamiento inteligente para negocios de servicios en Ecuador: clínicas, spas, salones, gimnasios y más. Un SaaS en producción que automatiza citas, cobros y recordatorios de punta a punta: un agente de IA en WhatsApp agenda 24/7, las facturas electrónicas autorizadas por el SRI se emiten solas y Payphone procesa los pagos en línea. Monorepo en TypeScript: API en NestJS 11, cliente en React 19, PostgreSQL multi-tenant con Prisma, Redis e infraestructura self-hosted en Coolify.',
-    responsibilities: [
-      'Arquitecto único y fundador: producto, backend, frontend y DevOps en uno',
-      'Agente de IA en WhatsApp sobre la Cloud API de Meta: tool calling con varios proveedores de LLM, traspaso a humano y trazas completas con Langfuse',
-      'Facturación electrónica SRI: facturas y notas de crédito firmadas con XAdES-BES por negocio y establecimiento',
-      'Pagos con Payphone: suscripciones, periodos de prueba y de gracia, links de pago y recordatorios automáticos de deudas',
-      'Aislamiento multi-tenant a nivel de fila en más de 15 módulos, y multi-sede con horarios y zonas horarias por sucursal',
-      'Tiempo real con gateways de Socket.IO, tareas programadas y Redis; AWS S3/SES; despliegues self-hosted en Coolify',
-      'Sistema de errores tipado de punta a punta con códigos estructurados (backend → registro en frontend)',
+    category: 'Plataforma SaaS',
+    tagline: 'Agendamiento y gestión para clínicas, centros de estética y spas en Ecuador.',
+    description: 'Citas, cobros y facturación electrónica en un solo producto, construido de punta a punta: una API en NestJS 11 y un cliente web en React 19.',
+    capabilities: [
+      { icon: 'fab fa-whatsapp', title: 'Agente de IA en WhatsApp', description: 'Agenda, confirma y reprograma sobre la Cloud API de Meta, con traspaso a una persona.' },
+      { icon: 'fas fa-microchip', title: 'Multi-LLM con trazas', description: 'Vercel AI SDK con Anthropic, OpenAI, Google y Groq, trazado en Langfuse.' },
+      { icon: 'fas fa-file-invoice', title: 'Facturación SRI', description: 'Facturas y notas de crédito firmadas con XAdES-BES, con punto de emisión por sede.' },
+      { icon: 'fas fa-credit-card', title: 'Pagos con Payphone', description: 'Suscripciones, links de pago y recordatorios de deuda en WhatsApp, el panel y el portal.' },
+      { icon: 'fas fa-building', title: 'Multi-tenant y multi-sede', description: 'Datos aislados por tenant en más de 100 modelos; horario y zona horaria por sede.' },
+      { icon: 'fas fa-shield-halved', title: 'Integraciones verificadas', description: 'Verificación OAuth de Google para scopes restringidos de Calendar; Meta Tech Provider.' },
     ],
     highlights: [
-      { icon: 'fab fa-whatsapp', title: 'Agente IA con traspaso a humano', description: 'Agenda 24/7 por WhatsApp y pasa la conversación al equipo cuando hace falta, con botón de parada de emergencia.', when: 'dic 2026' },
-      { icon: 'fas fa-link', title: 'Links de pago y cobro de deudas', description: 'Un link de Payphone por cada saldo pendiente, enviado automáticamente.', when: 'dic 2026' },
-      { icon: 'fas fa-stamp', title: 'Fidelización en la billetera', description: 'Tarjetas de sellos como pases de Google y Apple Wallet, check-in con QR y reseñas verificadas.', when: 'nov 2026' },
-      { icon: 'fas fa-cube', title: 'Visor clínico 3D', description: 'Modelos STL, PLY, OBJ y GLB, compartidos con laboratorios mediante un PIN.', when: 'nov 2026' },
-      { icon: 'fas fa-code-branch', title: 'Multi-sede', description: 'Horarios, zonas horarias, personal, reservas públicas y facturación SRI por sucursal.', when: 'oct 2026' },
-    ],
-    features: [
-      { title: 'Multi-tenant', description: 'Aislamiento por espacio' },
-      { title: 'Tiempo real', description: 'Socket.IO + Redis' },
-      { title: 'Agentes IA', description: 'Multi-LLM + Langfuse' },
-      { title: 'Producción', description: 'Self-hosted, observable' },
+      { icon: 'fas fa-signature', title: 'Firma desde el celular del cliente', when: 'dic 2026' },
+      { icon: 'fas fa-link', title: 'Recordatorios de deuda con link de pago', when: 'dic 2026' },
+      { icon: 'fas fa-stamp', title: 'Tarjetas de fidelización en Google y Apple Wallet', when: 'nov 2026' },
+      { icon: 'fas fa-cube', title: 'Visor 3D para STL, PLY, OBJ y GLB', when: 'nov 2026' },
+      { icon: 'fas fa-code-branch', title: 'Varias sedes', when: 'oct 2026' },
     ],
   },
   'payment-controller': {
@@ -87,6 +80,7 @@ export const esContent: DeepPartial<PortfolioConfig> = {
   navigation: [
     { name: 'Inicio', href: '#home', icon: 'fas fa-home' },
     { name: 'Sobre mí', href: '#about', icon: 'fas fa-user' },
+    { name: 'Experiencia', href: '#experience', icon: 'fas fa-briefcase' },
     { name: 'Proyectos', href: '#projects', icon: 'fas fa-briefcase' },
     { name: 'Formación', href: '#education', icon: 'fas fa-graduation-cap' },
     { name: 'Contacto', href: '#contact', icon: 'fas fa-envelope' },
@@ -103,12 +97,13 @@ export const esContent: DeepPartial<PortfolioConfig> = {
   },
   about: {
     description: [
-      'Líder Técnico de Software con amplia experiencia en desarrollo full-stack empresarial. Hoy construyo [Syncita](https://syncita.app), una plataforma SaaS multi-tenant, como fundador y arquitecto único. Me importa tanto la calidad de la ingeniería como la experiencia del usuario.',
-      'En años trabajando con .NET, NestJS, React, React Native y stacks DevOps self-hosted, he liderado migraciones empresariales, sistemas de orquestación de pagos y, ahora, mi propio producto SaaS en producción.',
+      'Ingeniero de software y líder técnico con más de 7 años construyendo sistemas de misión crítica. Soy Líder Técnico de Medios de Pago (Débito) en Banco Bolivariano y fundador y único desarrollador de [Syncita](https://syncita.app), un SaaS B2B multi-tenant que automatiza la gestión de citas.',
+      'Gran parte de mi trabajo está en medios de pago: integraciones con procesadoras como Datafast, mensajería ISO 8583 y controladores de pago que conectan terminales POS físicos con aplicaciones web mediante WebSockets en .NET. Diseño con Clean Architecture, CQRS y DDD en microservicios y sistemas orientados a eventos, defino CI/CD y estándares de calidad, y disfruto mentorear equipos. Mis certificaciones en UX me ayudan a cerrar la brecha entre la ingeniería compleja y productos que la gente realmente puede usar.',
     ],
     skills: [
       { name: 'Frontend', icon: 'fas fa-code', color: 'primary', skills: ['React', 'Angular', 'Vue', 'TypeScript', 'Blazor'] },
-      { name: 'Backend', icon: 'fas fa-server', color: 'accent', skills: ['.NET Core', 'Node.js', 'SQL Server', 'Azure', 'AWS'] },
+      { name: 'Backend', icon: 'fas fa-server', color: 'accent', skills: ['.NET Core', 'C#', 'Node.js', 'SQL Server', 'Azure', 'AWS'] },
+      { name: 'Pagos y arquitectura', icon: 'fas fa-credit-card', color: 'accent', skills: ['ISO 8583', 'Integración POS', 'WebSockets', 'Clean Architecture', 'CQRS', 'DDD', 'Microservicios', 'Event-driven'] },
       { name: 'Ingeniería con IA', icon: 'fas fa-wand-magic-sparkles', color: 'primary', skills: ['Claude Code', 'MCP', 'Vercel AI SDK', 'Agentes LLM'] },
     ],
     languages: [

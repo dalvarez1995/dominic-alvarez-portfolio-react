@@ -14,6 +14,10 @@ const formatTime = (locale: string) =>
     timeZone: TIME_ZONE,
   }).format(new Date());
 
+/** 24h HH:MM in Guayaquil, for the 13:37 easter egg. */
+const clock24 = () =>
+  new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: TIME_ZONE }).format(new Date());
+
 /** Live local time in Guayaquil, refreshed every 30s. */
 function useLocalTime(locale: string) {
   const [time, setTime] = useState(() => formatTime(locale));
@@ -22,7 +26,7 @@ function useLocalTime(locale: string) {
     const id = setInterval(() => setTime(formatTime(locale)), 30_000);
     return () => clearInterval(id);
   }, [locale]);
-  return time;
+  return { time, leet: clock24() === '13:37' };
 }
 
 export default function Footer() {
@@ -31,7 +35,7 @@ export default function Footer() {
   const { personal, contact, navigation } = config;
   const currentYear = new Date().getFullYear();
   const [showTop, setShowTop] = useState(false);
-  const time = useLocalTime(locale);
+  const { time, leet } = useLocalTime(locale);
   const location = config.about.location;
   const shortName = personal.name.split(' ').slice(0, 2).join(' ');
 
@@ -67,6 +71,7 @@ export default function Footer() {
                 <span>
                   {location.city ?? location.country} · {t('footer.localTime')}{' '}
                   <time className="font-medium text-fg tabular-nums">{time}</time>
+                  {leet && <span className="ml-1.5 font-mono text-[11px] text-accent">· {locale === 'es' ? 'hora leet' : 'leet o\x27clock'}</span>}
                 </span>
               </p>
             )}
@@ -119,7 +124,12 @@ export default function Footer() {
           <p>
             &copy; {currentYear} DomalTech. {t('footer.rights')}
           </p>
-          <p>{t('footer.built')}</p>
+          <p className="flex items-center gap-3">
+            {t('footer.built')}
+            <span aria-hidden title="psst" className="font-mono tracking-[0.2em] text-fg-subtle/40 transition-colors duration-300 hover:text-accent">
+              ↑↑↓↓←→←→BA
+            </span>
+          </p>
         </div>
       </Container>
 

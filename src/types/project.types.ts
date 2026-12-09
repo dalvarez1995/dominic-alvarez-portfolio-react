@@ -4,6 +4,10 @@ export interface Project {
   title: string;
   category: string;
   description: string;
+  /** One-line value statement shown above the description (flagship). */
+  tagline?: string;
+  /** Capability grid for the flagship card: each fact once. */
+  capabilities?: ProjectCapability[];
   image?: string;
   logo?: string;
   screenshots?: string[];
@@ -19,10 +23,16 @@ export interface Project {
   links?: ProjectLink[];
 }
 
-export interface ProjectHighlight {
+export interface ProjectCapability {
   icon: string;
   title: string;
   description: string;
+}
+
+export interface ProjectHighlight {
+  icon: string;
+  title: string;
+  description?: string;
   /** Short date label, e.g. "Dec 2026". */
   when?: string;
 }

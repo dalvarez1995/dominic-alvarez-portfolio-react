@@ -6,6 +6,9 @@ import { getVerificationUrl, getSpecializationVerificationUrl, getProviderInfo }
 import { usePreferences } from '../context/preferences';
 import { AnimatedNumber, Reveal, Section, SectionHeader, SpotlightCard } from './ui/primitives';
 import { staggerChild, staggerParent } from './ui/helpers';
+import { BrandIcon } from './ui/BrandIcon';
+import { partnerBrand } from './ui/brands';
+import { DEGREE, PUBLICATION } from '../data/experience';
 
 interface EducationProps {
   title: string;
@@ -28,6 +31,17 @@ const EASE = [0.23, 1, 0.32, 1] as const;
 /** Partner logo with a text fallback when the remote image fails to load. */
 const PartnerLogo: React.FC<{ name: string; logo?: string }> = ({ name, logo }) => {
   const [failed, setFailed] = useState(false);
+  // Known partners get a vector mark in currentColor: Coursera's raster logos (e.g. Google's
+  // opaque 160x60 PNG) turn into solid blocks under the dark-mode invert filter.
+  const brand = partnerBrand(name);
+  if (brand) {
+    return (
+      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-fg-muted" title={name}>
+        <BrandIcon brand={brand} size={13} />
+        {name}
+      </span>
+    );
+  }
   if (!logo || failed) return <span className="text-xs font-medium text-fg-muted">{name}</span>;
   return (
     <img
@@ -134,6 +148,35 @@ const Education: React.FC<EducationProps> = ({ title, description, stats, certif
             </div>
           ))}
         </dl>
+      </Reveal>
+
+      {/* Degree + writing */}
+      <Reveal className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div className="rounded-2xl border border-line bg-card p-6 shadow-card sm:p-7">
+          <p className="flex items-center gap-2 font-mono text-[11px] tracking-wide text-fg-subtle uppercase">
+            <i className="fas fa-graduation-cap" aria-hidden /> {t('edu.degree')}
+          </p>
+          <h3 className="mt-4 text-lg font-semibold tracking-tight text-fg">{DEGREE.title[locale]}</h3>
+          <p className="mt-1 text-fg-muted">{DEGREE.school}</p>
+          <p className="mt-4 font-mono text-xs text-fg-subtle tabular-nums">
+            {DEGREE.start} — {DEGREE.end}
+          </p>
+        </div>
+        <a
+          href={PUBLICATION.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="group rounded-2xl border border-line bg-card p-6 shadow-card transition-[border-color,transform] duration-200 hover:border-line-strong active:scale-[0.99] sm:p-7"
+        >
+          <p className="flex items-center gap-2 font-mono text-[11px] tracking-wide text-fg-subtle uppercase">
+            <i className="fas fa-pen-nib" aria-hidden /> {t('edu.writing')}
+          </p>
+          <h3 className="mt-4 text-lg leading-snug font-semibold tracking-tight text-fg">{PUBLICATION.title}</h3>
+          <p className="mt-4 flex items-center gap-2 text-sm font-medium text-fg-muted group-hover:text-accent">
+            <i className="fab fa-medium" aria-hidden /> {t('edu.readOn', { site: PUBLICATION.where })}
+            <i className="fas fa-arrow-up-right-from-square text-[10px] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden />
+          </p>
+        </a>
       </Reveal>
 
       {/* Specializations */}

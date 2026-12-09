@@ -105,21 +105,11 @@
   --color-accent-900: #164e63;
 
   --animate-marquee: marquee var(--marquee-duration, 40s) linear infinite;
-  --animate-orbit: orbit var(--orbit-duration, 60s) linear infinite;
-  --animate-orbit-reverse: orbit-reverse var(--orbit-duration, 60s) linear infinite;
   --animate-shimmer: shimmer 3s var(--ease-in-out-cubic) infinite;
 
   @keyframes marquee {
     from { transform: translate3d(0, 0, 0); }
     to { transform: translate3d(-50%, 0, 0); }
-  }
-  @keyframes orbit {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
-  }
-  @keyframes orbit-reverse {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(-360deg); }
   }
   @keyframes shimmer {
     0% { background-position: 200% 0; }
@@ -270,4 +260,15 @@
   html {
     scroll-behavior: auto;
   }
+}
+
+/* Easter egg: five clicks on the header logo turn the dot of "da." into a text cursor */
+@keyframes egg-blink {
+  50% { opacity: 0; }
+}
+.egg-cursor .monogram-dot {
+  animation: egg-blink 1.05s steps(1, end) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .egg-cursor .monogram-dot { animation: none; opacity: 0.5; }
 }
